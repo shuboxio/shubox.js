@@ -10,6 +10,7 @@ Dropzone is gone: Shubox now uses the browser's own APIs and has no dependencies
 - **State for styling** - `data-shubox-state` and the `--shubox-progress` CSS variable on each element.
 - **`shubox.destroy()`** - removes everything Shubox added and aborts uploads.
 - **Types** - `ShuboxUserOptions`, `UploadFile`, `UploadStatus` and the event types are exported.
+- **Warning for removed options** - passing a 2.x callback or transform option logs what is being ignored.
 
 ### Changed
 
@@ -18,6 +19,7 @@ Dropzone is gone: Shubox now uses the browser's own APIs and has no dependencies
 - **Completion failure** - a file that reached S3 is a success; a failed completion call is then reported through `shubox:error`.
 - **Retries** - network failures, timeouts, 429 and 5xx are retried for every request, `retryAttempts` times after the first try.
 - **`maxFiles`** limits one batch.
+- **Upload timeout** - measures time with nothing sent, not the whole upload, so large files on slow connections finish.
 - **Offline** fails unfinished uploads with `OfflineError`.
 - **`data-shubox-progress`** is a whole number.
 - **Image size** - `width` and `height` are set before the upload starts, for images of any size.

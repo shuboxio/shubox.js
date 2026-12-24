@@ -20,7 +20,10 @@ export interface ShuboxUserOptions {
   successTemplate?: string;
   uploadingTemplate?: string;
   textBehavior?: FormValueOptions['textBehavior'];
-  /** Milliseconds, for every request. Defaults to 60000 for uploads, 30000 otherwise. */
+  /**
+   * Milliseconds. An upload gives up after this long with nothing sent (60000),
+   * a call to Shubox after this long in all (30000).
+   */
   timeout?: number;
   /** Tries after the first one, for every request. */
   retryAttempts?: number;
@@ -44,6 +47,32 @@ export interface ResolvedOptions extends FormValueOptions {
   offlineCheck: boolean;
   clickable: PickerOptions['clickable'];
   capture?: string;
+}
+
+/** 2.x options that are now ignored, to the cost of anyone relying on them. */
+const REMOVED = [
+  'addedfile',
+  'sending',
+  'success',
+  'error',
+  'canceled',
+  'queuecomplete',
+  'removedfile',
+  'onRetry',
+  'transforms',
+  'transformCallbacks',
+  'transformName',
+  'previewsContainer',
+  's3urlTemplate',
+];
+
+export function warnAboutRemoved(options: object): void {
+  const used = REMOVED.filter((name) => (options as Record<string, unknown>)[name]);
+  if (used.length === 0) return;
+
+  console.warn(
+    `Shubox 3.0 ignores these options: ${used.join(', ')}. See "Migrating from 2.x" in the README.`,
+  );
 }
 
 export function resolveOptions(user: ShuboxUserOptions): ResolvedOptions {

@@ -122,6 +122,18 @@ describe('createFormWriter', () => {
     expect(el.value).toBe('typed instead');
   });
 
+  it('copes with an input that has no cursor', () => {
+    const el = document.createElement('input');
+    el.type = 'email';
+    const form = writer(el, { uploadingTemplate: '(up)' });
+    const file = done();
+
+    form.uploading(file);
+    form.succeeded(file);
+
+    expect(el.value).toBe('<u>');
+  });
+
   it('does nothing to an element that is not a form field', () => {
     const el = document.createElement('div');
     el.textContent = 'hi';

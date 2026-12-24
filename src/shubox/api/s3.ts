@@ -3,6 +3,7 @@ import { NetworkError, TimeoutError, UploadError } from '../errors/ShuboxError';
 import { isRetryableStatus } from './retry';
 
 export interface S3Options {
+  /** Gives up after this many milliseconds in which nothing more was sent. */
   timeout: number;
   signal: AbortSignal;
   /** Runs after the signature fields are added and before the file is. */
@@ -32,16 +33,25 @@ export function postToS3(
     const form = new FormData();
     for (const [name, value] of Object.entries(fields)) form.append(name, value);
 
+    let stalled: ReturnType<typeof setTimeout> | undefined;
     const abort = () => xhr.abort();
     const settle = (finish: () => void) => {
+      clearTimeout(stalled);
       signal.removeEventListener('abort', abort);
       finish();
     };
     const fail = (error: unknown) => settle(() => reject(error));
 
     xhr.open('POST', url);
-    xhr.timeout = timeout;
+    const watch = () => {
+      clearTimeout(stalled);
+      stalled = setTimeout(() => {
+        fail(new TimeoutError('Upload timed out.'));
+        xhr.abort();
+      }, timeout);
+    };
     xhr.upload.onprogress = (event) => {
+      watch();
       if (event.lengthComputable) onProgress?.(event.loaded / event.total);
     };
     xhr.onload = () => {
@@ -73,6 +83,7 @@ export function postToS3(
     form.append('file', file, file.name);
     signal.addEventListener('abort', abort, { once: true });
     xhr.send(form);
+    watch();
   });
 }
 

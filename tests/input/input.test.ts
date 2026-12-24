@@ -48,6 +48,18 @@ describe('attachDrop', () => {
     expect(onHover).toHaveBeenLastCalledWith(false);
   });
 
+  it.each([
+    ['all', 'copy'],
+    ['copy', 'copy'],
+    ['move', 'move'],
+    ['linkMove', 'move'],
+  ])('answers a drag that allows %s with %s, so the drop is not refused', (allowed, effect) => {
+    const data = { ...files(file()), effectAllowed: allowed, dropEffect: 'none' };
+    drag('dragover', el, data);
+
+    expect(data.dropEffect).toBe(effect);
+  });
+
   it('leaves dragged text to the browser', () => {
     for (const type of ['dragenter', 'dragover', 'drop']) {
       expect(drag(type, el, text).defaultPrevented).toBe(false);
@@ -151,6 +163,13 @@ describe('attachPicker', () => {
     attach({ disabled: () => true });
     click('el');
 
+    expect(opened).not.toHaveBeenCalled();
+  });
+
+  it('still stops a button submitting its form while disabled', () => {
+    attach({ clickable: '#btn', disabled: () => true });
+
+    expect(click('btn').defaultPrevented).toBe(true);
     expect(opened).not.toHaveBeenCalled();
   });
 

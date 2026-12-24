@@ -24,12 +24,27 @@ describe('postToS3', () => {
 
   afterEach(() => network.restore());
 
-  it('resolves with the URL from the reply and sets the timeout', async () => {
+  it('resolves with the URL from the reply', async () => {
     const result = post();
     network.xhrs[0].respond(201);
 
     await expect(result).resolves.toBe(S3_URL);
-    expect(network.xhrs[0].timeout).toBe(1234);
+  });
+
+  it('keeps going for as long as the file keeps moving', async () => {
+    vi.useFakeTimers();
+    const result = post();
+
+    for (let sent = 1; sent <= 5; sent++) {
+      await vi.advanceTimersByTimeAsync(1000);
+      network.xhrs[0].progress(sent, 10);
+    }
+    network.xhrs[0].respond(201);
+
+    await expect(result).resolves.toBe(S3_URL);
+    expect(network.xhrs[0].aborted).toBe(false);
+    expect(vi.getTimerCount()).toBe(0);
+    vi.useRealTimers();
   });
 
   it('lets beforeSend add fields ahead of the file', async () => {
@@ -80,11 +95,15 @@ describe('postToS3', () => {
     await expect(result).rejects.toBeInstanceOf(NetworkError);
   });
 
-  it('fails with TimeoutError when it times out', async () => {
-    const result = post();
-    network.xhrs[0].expire();
+  it('fails with TimeoutError when nothing moves for the timeout', async () => {
+    vi.useFakeTimers();
+    const result = expect(post()).rejects.toBeInstanceOf(TimeoutError);
 
-    await expect(result).rejects.toBeInstanceOf(TimeoutError);
+    await vi.advanceTimersByTimeAsync(1234);
+    await result;
+
+    expect(network.xhrs[0].aborted).toBe(true);
+    vi.useRealTimers();
   });
 
   it('aborts the request and rejects with the reason', async () => {

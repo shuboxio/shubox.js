@@ -24,7 +24,8 @@ export function createFormWriter(el: HTMLElement, options: FormValueOptions) {
   const placeholders = new WeakMap<UploadFile, string>();
 
   const placeCursor = (position: number) => {
-    field!.setSelectionRange(position, position);
+    // Inputs such as email and number have no cursor, and throw if given one.
+    if (field!.selectionStart !== null) field!.setSelectionRange(position, position);
     field!.focus();
   };
 

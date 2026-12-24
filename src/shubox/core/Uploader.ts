@@ -17,6 +17,7 @@ import { readDimensions } from '../files/dimensions';
 import { attachDrop } from '../input/drop';
 import { attachPaste } from '../input/paste';
 import { attachPicker } from '../input/picker';
+import { filenameFromFile } from '../utils/filenameFromFile';
 
 import { emit, type ShuboxEventDetails, type ShuboxFileEventDetail } from './events';
 import type { ResolvedOptions } from './options';
@@ -158,7 +159,7 @@ export class Uploader {
     if (this.destroyed) return;
 
     const upload = prepare(file);
-    const reason = rejectReason(file, this.options, batch.files.length);
+    const reason = rejectReason(upload, this.options, batch.files.length);
     // The `offline` event may not have arrived yet, so ask the browser too.
     const offline = this.offline || browserIsOffline(this.options);
     const refusal = offline ? offlineError() : reason ? new ValidationError(reason) : null;
@@ -393,10 +394,16 @@ function browserIsOffline(options: ResolvedOptions): boolean {
 }
 
 /** The File to upload, reset. It is copied if it is being uploaded already. */
-function prepare(file: File): UploadFile {
-  const own = inFlight.has(file)
-    ? new File([file], file.name, { type: file.type, lastModified: file.lastModified })
-    : file;
+function prepare(given: File): UploadFile {
+  // 2.x also took a Blob, such as from a canvas, and named it like a pasted file.
+  const source: Blob & Partial<Pick<File, 'name' | 'lastModified'>> = given;
+  const own =
+    source instanceof File && !inFlight.has(source)
+      ? source
+      : new File([source], source.name || filenameFromFile({ name: '' }), {
+          type: source.type,
+          lastModified: source.lastModified,
+        });
 
   return Object.assign(own, {
     status: 'queued' as const,

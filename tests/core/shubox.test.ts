@@ -107,6 +107,23 @@ describe('Shubox', () => {
     expect(el('a').dataset.shuboxState).toBe('idle');
   });
 
+  it('warns about 2.x options it no longer honours', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+    create('#a', { ...options, success: () => {}, transforms: {} } as never);
+
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(warn.mock.calls[0][0]).toContain('success, transforms');
+  });
+
+  it('says nothing about removed options that were switched off', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+    create('#a', { ...options, previewsContainer: false, transforms: null } as never);
+
+    expect(warn).not.toHaveBeenCalled();
+  });
+
   it('exposes its key, URLs and version', () => {
     const shubox = create('#a', { uuid: 'u', baseUrl: 'https://x.test' });
 

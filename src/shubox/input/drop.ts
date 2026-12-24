@@ -27,7 +27,10 @@ export function attachDrop(el: HTMLElement, options: DropOptions): void {
 
   listen('dragover', (event) => {
     event.preventDefault();
-    event.dataTransfer!.dropEffect = 'copy';
+    // A drag that only allows a move, such as from Chrome's downloads, is
+    // refused if answered with 'copy'.
+    const allowed = event.dataTransfer!.effectAllowed;
+    event.dataTransfer!.dropEffect = allowed === 'move' || allowed === 'linkMove' ? 'move' : 'copy';
     onHover(true);
   });
 

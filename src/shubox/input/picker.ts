@@ -11,6 +11,7 @@ export interface PickerOptions {
 }
 
 const CONTROLS = 'a, button, input, label, select, textarea';
+const ACTS_ON_CLICK = 'a, button, input[type=submit], input[type=image]';
 
 /** Opens the system file picker when the element (or `clickable`) is clicked. */
 export function attachPicker(el: HTMLElement, options: PickerOptions): void {
@@ -51,14 +52,13 @@ export function attachPicker(el: HTMLElement, options: PickerOptions): void {
     target.addEventListener(
       'click',
       (event) => {
-        if (disabled?.()) return;
-
         const control = (event.target as Element).closest(CONTROLS);
         if (control && control !== target && target.contains(control)) return;
 
-        // A link or button used to open the picker should not navigate or submit.
-        if (target.matches('a, button')) event.preventDefault();
-        input.click();
+        // A link or button used to open the picker should not navigate or submit,
+        // whether or not the picker may open just now.
+        if (target.matches(ACTS_ON_CLICK)) event.preventDefault();
+        if (!disabled?.()) input.click();
       },
       { signal },
     );

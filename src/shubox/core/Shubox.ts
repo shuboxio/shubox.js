@@ -1,6 +1,6 @@
 import { version } from '../../../package.json';
 
-import { resolveOptions, type ShuboxUserOptions } from './options';
+import { resolveOptions, warnAboutRemoved, type ShuboxUserOptions } from './options';
 import { Uploader } from './Uploader';
 
 /** Elements that have an uploader, across every Shubox. */
@@ -19,6 +19,7 @@ export default class Shubox {
   private readonly listeners = new AbortController();
 
   constructor(selector: string = '.shubox', options: ShuboxUserOptions = {}) {
+    warnAboutRemoved(options);
     const resolved = resolveOptions(options);
 
     this.selector = selector;

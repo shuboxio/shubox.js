@@ -64,4 +64,33 @@ describe('readDimensions', () => {
 
     await expect(readDimensions(png())).resolves.toEqual({});
   });
+
+  it('does not wait for events that never come (happy-dom: decode resolves, nothing loads)', async () => {
+    class SilentImage extends FakeImage {
+      naturalWidth = 0;
+      set src(_value: string) {}
+    }
+    vi.stubGlobal('Image', SilentImage);
+
+    await expect(readDimensions(png())).resolves.toEqual({});
+  });
+
+  it('gives up after 10 seconds if nothing settles', async () => {
+    vi.useFakeTimers();
+    class StuckImage extends FakeImage {
+      naturalWidth = 0; // never loaded
+      decode() {
+        return new Promise<void>(() => {});
+      }
+      set src(_value: string) {}
+    }
+    vi.stubGlobal('Image', StuckImage);
+    const result = readDimensions(png());
+
+    await vi.advanceTimersByTimeAsync(10000);
+
+    await expect(result).resolves.toEqual({});
+    expect(revoke).toHaveBeenCalled();
+    vi.useRealTimers();
+  });
 });

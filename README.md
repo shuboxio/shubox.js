@@ -337,7 +337,7 @@ second Shubox on an element that already has one throws
 | `s3Key` | | The key to store the file under. See below. |
 | `cdn` | | Replaces the bucket's address in `file.s3url`. |
 | `retryAttempts` | `3` | Tries after the first one, for every request. |
-| `timeout` | | Milliseconds for each request. Unset, uploads get 60000 and calls to Shubox 30000. |
+| `timeout` | | Milliseconds. An upload gives up after this long with nothing sent (default 60000), a call to Shubox after this long in all (default 30000). |
 | `offlineCheck` | `true` | Notice when the browser goes offline. |
 | `baseUrl`, `signatureUrl`, `uploadUrl` | `https://api.shubox.io` | For pointing at another Shubox server. |
 
@@ -424,7 +424,7 @@ reached S3.
 | `shubox:timeout` | Signing or sending a file timed out. It may still be retried. | `timeout` |
 | `shubox:retry:start` | The first retry for a file. | `error`, `maxRetries` |
 | `shubox:retry:attempt` | Each retry. | `error`, `attempt`, `delay`, `maxRetries` |
-| `shubox:recovered` | The upload succeeded after retrying. Fires before `success`. | `attemptCount` |
+| `shubox:recovered` | The upload succeeded after retrying, and the completion call got through. Fires before `success`. | `attemptCount` |
 | `shubox:queuecomplete` | Every file in the batch has ended. No file. | |
 
 Shubox does not wait for listeners, and one that throws does not stop an upload.
@@ -596,6 +596,16 @@ document.getElementById('upload').addEventListener('shubox:success', (e) => save
 - Image `width` and `height` are read for images of any size, and are set before
   the upload starts.
 - `upload()` throws if no element matched.
+- `shubox:error` has `detail.error` and `detail.file`. Read `detail.error.message`
+  and `detail.error.code` in place of `detail.message` and `detail.code`.
+- A click anywhere in the element opens the file dialog, except on links, buttons
+  and form controls inside it. 2.x opened only on a click on the element itself.
+- The upload timeout is time with nothing sent, not a limit on the whole upload,
+  so a large file on a slow connection can finish.
+- Image sizes are read through a `blob:` URL. Under a strict
+  Content-Security-Policy, allow `img-src blob:`.
+- `AbortSignal.any` is required, in your test environment too.
+- Passing a removed option logs a warning.
 - The S3 request no longer sends Dropzone's `Accept`, `Cache-Control` and
   `X-Requested-With` headers.
 

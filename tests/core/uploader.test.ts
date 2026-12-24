@@ -159,14 +159,12 @@ describe('one file', () => {
   });
 
   it('says when a request times out, with the timeout in force', async () => {
+    vi.useFakeTimers();
     start({ holdS3: true });
     const { uploader, types, of } = mount({ retryAttempts: 0 });
 
     uploader.add(file());
-    await network.settle();
-    expect(network.xhrs[0].timeout).toBe(60000);
-    network.xhrs[0].expire();
-    await network.settle();
+    await vi.advanceTimersByTimeAsync(60000);
 
     expect(types()).toEqual(['added', 'sending', 'timeout', 'error', 'queuecomplete']);
     expect(of('timeout')[0].detail.timeout).toBe(60000);
@@ -274,6 +272,18 @@ describe('several files', () => {
     expect(types().filter((type) => type === 'queuecomplete')).toHaveLength(2);
     expect(types().indexOf('queuecomplete')).toBeLessThan(types().lastIndexOf('added'));
     expect(el.dataset.shuboxState).toBe('success');
+  });
+
+  it('uploads a Blob, naming it like a pasted file', async () => {
+    start();
+    const { uploader, types } = mount({ acceptedFiles: '.txt,text/plain' });
+
+    uploader.add(new Blob(['hi'], { type: 'text/plain' }) as File);
+    await network.settle();
+
+    expect(types()).toContain('success');
+    const fields = Object.fromEntries(network.of('signature')[0].fields);
+    expect(fields['file[name]']).toMatch(/^paste-\d\d\.\d\d\.\d{4}-/);
   });
 
   it('copies a File that is already being uploaded', async () => {
