@@ -1,10 +1,10 @@
 # Shubox.js Changes
 
-## Unreleased
+## 3.0.2
 
 ### Fixed
 
-- **`cdn` with a `bucketname.s3.amazonaws.com` URL** - the first folder of the object's path is no longer dropped.
+- **`cdn` with a `bucketname.s3.amazonaws.com` URL** - the first folder of the object's path is no longer dropped. If you worked around this, for example by adding that folder to your CDN's origin path, remove the workaround: URLs now include the folder.
 - **`require('shubox')`** - returns the class, with the errors attached, instead of an empty object.
 - **TypeScript with `node16` or `nodenext`** - the named error classes and typed events are found, and CommonJS apps get types that match what `require('shubox')` gives.
 
