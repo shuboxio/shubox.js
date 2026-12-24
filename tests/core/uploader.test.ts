@@ -274,6 +274,74 @@ describe('several files', () => {
     expect(el.dataset.shuboxState).toBe('success');
   });
 
+  it('reports a failed completion call before a success listener’s next upload', async () => {
+    start({ completeStatus: [400] });
+    const { el, uploader, types } = mount();
+    el.addEventListener('shubox:success', () => uploader.add(file('2.txt')), { once: true });
+
+    uploader.add(file('1.txt'));
+    await network.settle();
+
+    expect(types().filter((type) => !['sending', 'progress'].includes(type))).toEqual([
+      'added',
+      'success',
+      'error',
+      'queuecomplete',
+      'added',
+      'success',
+      'queuecomplete',
+    ]);
+  });
+
+  it('finishes reporting a failure before a listener’s next upload', async () => {
+    vi.useFakeTimers();
+    start({ holdS3: true });
+    const { el, uploader, types } = mount({ retryAttempts: 0 });
+    el.addEventListener('shubox:timeout', () => uploader.add(file('2.txt')), { once: true });
+
+    uploader.add(file('1.txt'));
+    await vi.advanceTimersByTimeAsync(60000);
+
+    expect(types().slice(0, 6)).toEqual([
+      'added',
+      'sending',
+      'timeout',
+      'error',
+      'queuecomplete',
+      'added',
+    ]);
+  });
+
+  it('leaves a finished File as it was when refusing to take it again', async () => {
+    start();
+    const { uploader, of } = mount();
+    const again = file() as File & { s3url?: string; status?: string };
+    uploader.add(again);
+    await network.settle();
+
+    online(false);
+    uploader.add(again);
+
+    expect(again.s3url).toBe('https://s3.test/bucket/abc/a.txt');
+    expect(again.status).toBe('success');
+    expect(of('error')[0].detail.file.status).toBe('error');
+    expect(of('error')[0].detail.file.name).toBe(again.name);
+  });
+
+  it('keeps a textarea in the order picked when a later file is signed first', async () => {
+    vi.useFakeTimers();
+    start({ signatureStatus: [503] });
+    const { el, uploader } = mount(
+      { uploadingTemplate: '[{{name}}]', successTemplate: '<{{name}}>', textBehavior: 'append' },
+      '<textarea id="u"></textarea>',
+    );
+
+    uploader.add(file('1.txt'), file('2.txt'));
+    await vi.advanceTimersByTimeAsync(5000);
+
+    expect((el as HTMLTextAreaElement).value).toBe('<1.txt><2.txt>');
+  });
+
   it('uploads a Blob, naming it like a pasted file', async () => {
     start();
     const { uploader, types } = mount({ acceptedFiles: '.txt,text/plain' });

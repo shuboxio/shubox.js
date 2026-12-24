@@ -1,7 +1,7 @@
 import { version } from '../../../package.json';
 import type { ApiConfig } from '../api/post';
 import type { FormValueOptions } from '../dom/formValue';
-import type { PickerOptions } from '../input/picker';
+import type { Clickable, PickerOptions } from '../input/picker';
 
 import type { ExtraParams } from './types';
 
@@ -29,7 +29,7 @@ export interface ShuboxUserOptions {
   retryAttempts?: number;
   offlineCheck?: boolean;
   /** `true` for the element itself, or a selector or element to click instead. */
-  clickable?: PickerOptions['clickable'];
+  clickable?: Clickable;
   capture?: string;
   /** How many files one batch may hold. */
   maxFiles?: number | null;

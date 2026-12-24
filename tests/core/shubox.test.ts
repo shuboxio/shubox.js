@@ -66,16 +66,76 @@ describe('Shubox', () => {
     await network.settle();
 
     shubox.destroy();
-    shubox.upload(file());
     await network.settle();
 
     expect(events).toEqual([]);
-    expect((el('b') as HTMLTextAreaElement).value).toBe('(up)');
+    expect((el('b') as HTMLTextAreaElement).value).toBe('');
     expect(el('b').getAttribute('data-shubox-state')).toBeNull();
     expect(el('b').className).toBe('upload');
     expect(document.querySelector('input[type=file]')).toBeNull();
     expect(network.xhrs).toHaveLength(1);
     expect(() => create('#b', options)).not.toThrow();
+  });
+
+  it('says so when upload() is called after destroy()', () => {
+    const shubox = create('#a', options);
+    shubox.destroy();
+
+    expect(() => shubox.upload(file())).toThrow('destroy()');
+    expect(network.calls).toEqual([]);
+  });
+
+  describe('clickable', () => {
+    /** Clicks `id`, returning which elements' file dialogs opened. */
+    const opener = (ids: string[]) => {
+      const opened: string[] = [];
+      document.querySelectorAll<HTMLInputElement>('input[type=file]').forEach((input, i) => {
+        vi.spyOn(input, 'click').mockImplementation(() => void opened.push(ids[i]));
+      });
+      return (id: string) => {
+        opened.length = 0;
+        el(id).click();
+        return [...opened];
+      };
+    };
+    const zone = (id: string) => `<div id="${id}" class="upload"></div>`;
+    const button = (id: string) => `<button type="button" id="${id}" class="pick"></button>`;
+
+    it.each([
+      ['wrapped together', (a: string, b: string) => `<p>${a}</p><p>${b}</p>`],
+      ['side by side', (a: string, b: string) => a + b],
+    ])('gives each shared-selector button to its own element, %s', (_layout, page) => {
+      document.body.innerHTML = page(zone('a') + button('pa'), zone('b') + button('pb'));
+      create('.upload', { ...options, clickable: '.pick' });
+      const click = opener(['a', 'b']);
+
+      expect(click('pb')).toEqual(['b']);
+      expect(click('pa')).toEqual(['a']);
+    });
+
+    it('opens one dialog for a button that serves several elements', () => {
+      document.body.innerHTML = zone('a') + zone('b') + button('one');
+      create('.upload', { ...options, clickable: '.pick' });
+
+      expect(opener(['b'])('one')).toEqual(['b']);
+    });
+
+    it('attaches nothing when clickable is not a valid selector', () => {
+      expect(() => create('#a', { ...options, clickable: '>>' })).toThrow();
+
+      expect(document.querySelector('input[type=file]')).toBeNull();
+      expect(() => create('#a', options)).not.toThrow();
+    });
+
+    it('warns when clickable matches nothing', () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+      create('.missing', { ...options, clickable: '.nope' });
+      expect(warn).not.toHaveBeenCalled();
+
+      create('#a', { ...options, clickable: '.nope' });
+      expect(warn.mock.calls[0][0]).toContain('.nope');
+    });
   });
 
   it('tells every uploader when the browser goes offline and comes back', () => {

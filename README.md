@@ -312,11 +312,12 @@ second Shubox on an element that already has one throws
 `Shubox already attached.`
 
 - `shubox.upload(file)` uploads a `File` through the first matched element. It
-  throws if no element matched.
+  throws if no element matched, or after `destroy()`.
 - `shubox.destroy()` aborts uploads and removes listeners, file inputs, classes
   and attributes. Call it when the element goes away, for example when a
   component unmounts. A file that has already reached S3 is still reported to
-  Shubox.
+  Shubox. Any `uploadingTemplate` text left in a form field is removed, or
+  replaced by the link if the file is already in S3.
 - `shubox.key`, `shubox.baseUrl`, `shubox.signatureUrl`, `shubox.uploadUrl` and
   `shubox.version` are readable.
 
@@ -328,7 +329,7 @@ second Shubox on an element that already has one throws
 | `acceptedFiles` | `'image/*'` | MIME types, `type/*` wildcards and `.extensions`, comma separated. `null` allows any file. |
 | `maxFilesize` | `256` | Largest file, in MB (1024 × 1024 bytes). |
 | `maxFiles` | no limit | Most files in one batch. `1` makes the file dialog single-select. |
-| `clickable` | `true` | What opens the file dialog: the element (`true`), a selector or element, or nothing (`false`). Clicks on links, buttons and form controls inside the element are left to them. |
+| `clickable` | `true` | What opens the file dialog: the element (`true`), a selector or element, or nothing (`false`). Clicks on links, buttons and form controls inside the element are left to them. See below. |
 | `capture` | | Passed to the file input, for example `'user'` for the front camera. |
 | `successTemplate` | `'{{s3url}}'` | See [Form Elements](#form-elements). |
 | `uploadingTemplate` | `''` | See [Form Elements](#form-elements). |
@@ -340,6 +341,11 @@ second Shubox on an element that already has one throws
 | `timeout` | | Milliseconds. An upload gives up after this long with nothing sent (default 60000), a call to Shubox after this long in all (default 30000). |
 | `offlineCheck` | `true` | Notice when the browser goes offline. |
 | `baseUrl`, `signatureUrl`, `uploadUrl` | `https://api.shubox.io` | For pointing at another Shubox server. |
+
+When `clickable` is a selector or element and Shubox has several elements, each
+thing clicked opens the dialog for one of them: the one that shares the closest
+container with it and, if several do, the one just before it. So a button next to
+each element opens that element's dialog.
 
 ### `cdn`
 
@@ -526,7 +532,14 @@ When the element is an `<input>` or `<textarea>`, Shubox writes into its value.
 
 `successTemplate` is written when an upload succeeds, and `uploadingTemplate`,
 if set, while it is in progress; the success text then replaces it. If the user
-deletes the placeholder meanwhile, nothing is written. Placeholders:
+deletes the placeholder meanwhile, nothing is written.
+
+With `uploadingTemplate`, `'append'` and `'insertAtCursor'` keep several files in
+the order they were picked. The placeholder stays if an upload fails or is
+canceled; change it from a `shubox:error` or `shubox:canceled` listener if you
+don't want that.
+
+Placeholders:
 
 - `{{height}}`, `{{width}}` - image size, empty if unknown
 - `{{name}}` - filename

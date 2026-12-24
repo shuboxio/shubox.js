@@ -1,5 +1,17 @@
 # Shubox.js Changes
 
+## 3.0.1
+
+### Fixed
+
+- **Shared `clickable` selector** - a button opens the dialog of the element nearest to it, instead of every matched element's.
+- **Mistakes in `clickable`** - an invalid selector no longer leaves elements attached, and a selector matching nothing logs a warning.
+- **`destroy()` mid-upload** - the `uploadingTemplate` text no longer stays in the field.
+- **`upload()` after `destroy()`** - throws instead of doing nothing.
+- **Starting an upload from a listener** - the previous files' events all fire before its `queuecomplete` and the next upload's `added`.
+- **Refusing a file again** - a `File` uploaded earlier keeps its `s3url`.
+- **Several files into a textarea** - the uploading text appears in the order the files were picked.
+
 ## 3.0.0
 
 Dropzone is gone: Shubox now uses the browser's own APIs and has no dependencies. See "Migrating from 2.x" in the README.

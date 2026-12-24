@@ -1,4 +1,5 @@
 import { version } from '../../../package.json';
+import { shareOut } from '../input/picker';
 
 import { resolveOptions, warnAboutRemoved, type ShuboxUserOptions } from './options';
 import { Uploader } from './Uploader';
@@ -33,9 +34,24 @@ export default class Shubox {
       throw new Error('Shubox already attached.');
     }
 
+    // Looked up before anything is attached, as a mistake in the selector throws.
+    const { clickable } = resolved;
+    const shared =
+      typeof clickable === 'string' || clickable instanceof HTMLElement
+        ? shareOut(clickable, this.elements)
+        : null;
+    if (shared && !shared.found && this.elements.length) {
+      console.warn(
+        `Shubox: clickable "${String(clickable)}" matches nothing, so no file dialog will open.`,
+      );
+    }
+
     this.uploaders = this.elements.map((element) => {
       attached.add(element);
-      return new Uploader(element, resolved);
+      return new Uploader(
+        element,
+        shared ? { ...resolved, clickable: shared.shares.get(element)! } : resolved,
+      );
     });
 
     if (resolved.offlineCheck) {
@@ -50,6 +66,10 @@ export default class Shubox {
 
   /** Uploads a file through the first matched element. */
   upload(file: File): void {
+    if (this.listeners.signal.aborted) {
+      throw new Error('Shubox: upload() was called after destroy().');
+    }
+
     const [first] = this.uploaders;
     if (!first) throw new Error(`Shubox: no element matches "${this.selector}".`);
 

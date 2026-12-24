@@ -110,6 +110,56 @@ describe('createFormWriter', () => {
     expect(el.value).toBe('text <u1><u2>');
   });
 
+  it('puts a placeholder ahead of those of files picked after it', () => {
+    const el = textarea('text ');
+    const form = writer(el, { textBehavior: 'append', uploadingTemplate: '({{name}})' });
+    const [first, second, third] = [uploadFile('1'), uploadFile('2'), uploadFile('3')];
+
+    form.uploading(third, []);
+    form.uploading(first, [second, third]);
+    form.uploading(second, [third]);
+
+    expect(el.value).toBe('text (1)(2)(3)');
+  });
+
+  it('puts it ahead of the link, if a later file has already finished', () => {
+    const el = textarea('');
+    const form = writer(el, { textBehavior: 'append', uploadingTemplate: '({{name}})' });
+    const second = uploadFile('2', { s3url: 'u2' });
+
+    form.uploading(second, []);
+    form.succeeded(second);
+    form.uploading(uploadFile('1'), [second]);
+
+    expect(el.value).toBe('(1)<u2>');
+  });
+
+  it('keeps the cursor after the placeholders when inserting one ahead', () => {
+    const el = textarea('ab', 1);
+    const form = writer(el, { textBehavior: 'insertAtCursor', uploadingTemplate: '({{name}})' });
+    const [first, second, third] = [uploadFile('1'), uploadFile('2'), uploadFile('3')];
+
+    form.uploading(second, [third]);
+    form.uploading(first, [second, third]);
+    form.uploading(third, []);
+
+    expect(el.value).toBe('a(1)(2)(3)b');
+  });
+
+  it('takes the placeholder of an abandoned upload out, or links a file already sent', () => {
+    const el = textarea('text ');
+    const form = writer(el, { textBehavior: 'append', uploadingTemplate: '({{name}})' });
+    const [sent, unsent] = [uploadFile('1'), uploadFile('2')];
+    form.uploading(sent);
+    form.uploading(unsent);
+
+    sent.s3url = 'u1';
+    form.abandoned(sent);
+    form.abandoned(unsent);
+
+    expect(el.value).toBe('text <u1>');
+  });
+
   it('respects a placeholder the user has deleted', () => {
     const el = textarea('');
     const form = writer(el, { uploadingTemplate: '(up)' });

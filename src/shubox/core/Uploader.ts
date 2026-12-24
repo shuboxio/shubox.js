@@ -37,6 +37,8 @@ interface Batch {
   succeeded: boolean;
   /** `queuecomplete` has been fired. */
   closed: boolean;
+  /** What is still to be told about files that have ended, in order. */
+  owed: (() => void)[];
 }
 
 interface Job {
@@ -61,6 +63,7 @@ const newBatch = (): Batch => ({
   failed: false,
   succeeded: false,
   closed: false,
+  owed: [],
 });
 
 const offlineError = () =>
@@ -148,6 +151,7 @@ export class Uploader {
 
     for (const job of this.jobs) {
       inFlight.delete(job.file);
+      this.form.abandoned(job.file);
       // A file already in S3 is left to finish telling Shubox about itself.
       if (!job.uploaded) job.controller.abort();
     }
@@ -158,11 +162,14 @@ export class Uploader {
   private register(file: File, batch: Batch): void {
     if (this.destroyed) return;
 
-    const upload = prepare(file);
-    const reason = rejectReason(upload, this.options, batch.files.length);
+    const given = asFile(file);
+    const reason = rejectReason(given, this.options, batch.files.length);
     // The `offline` event may not have arrived yet, so ask the browser too.
     const offline = this.offline || browserIsOffline(this.options);
     const refusal = offline ? offlineError() : reason ? new ValidationError(reason) : null;
+    // Refusing a file must not wipe what an earlier upload of it recorded.
+    const uploaded = (given as Partial<UploadFile>).s3url;
+    const upload = reset(refusal && uploaded ? copyOf(given) : given);
 
     if (refusal) {
       upload.status = 'error';
@@ -221,7 +228,7 @@ export class Uploader {
       const { width, height } = await readDimensions(file);
       signal.throwIfAborted();
       Object.assign(file, { width, height, s3: signature.key });
-      this.form.uploading(file);
+      this.form.uploading(file, job.batch.files.slice(job.batch.files.indexOf(file) + 1));
 
       const url = await this.send(job, signature);
       job.uploaded = true;
@@ -240,14 +247,19 @@ export class Uploader {
 
       file.status = 'success';
       job.batch.succeeded = true;
-      this.end(job, () => {
-        this.form.succeeded(file);
-        if (job.retries && !unreported) {
-          this.emit('recovered', file, job, { attemptCount: job.retries + 1 });
-        }
-        this.emit('success', file, job, {});
-        if (unreported) this.emit('error', file, job, { error: unreported });
-      });
+      this.end(
+        job,
+        () => this.form.succeeded(file),
+        () => {
+          if (job.retries && !unreported) {
+            this.emit('recovered', file, job, { attemptCount: job.retries + 1 });
+          }
+        },
+        () => this.emit('success', file, job, {}),
+        () => {
+          if (unreported) this.emit('error', file, job, { error: unreported });
+        },
+      );
     } catch (error) {
       // Canceled, offline and destroyed jobs have already been dealt with.
       if (job.ended || this.destroyed) return;
@@ -314,25 +326,34 @@ export class Uploader {
   private fail(job: Job, error: ShuboxError): void {
     job.file.status = 'error';
     job.batch.failed = true;
-    this.end(job, () => {
-      this.reportTimeout(job, error);
-      this.emit('error', job.file, job, { error });
-      explainSandbox(error);
-    });
+    this.end(
+      job,
+      () => this.reportTimeout(job, error),
+      () => this.emit('error', job.file, job, { error }),
+    );
+    explainSandbox(error);
   }
 
   /** Settles the batch, then tells listeners, then reports the batch if it is done. */
-  private end(job: Job, report: () => void): void {
+  private end(job: Job, ...reports: (() => void)[]): void {
     job.ended = true;
     this.jobs = this.jobs.filter((other) => other !== job);
     inFlight.delete(job.file);
     job.batch.pending--;
     this.render();
-    report();
+    job.batch.owed.push(...reports);
+    this.tell(job.batch);
     if (job.batch.pending === 0) this.closeBatch(job.batch);
   }
 
+  /** A listener may get here again while being told something; the order holds. */
+  private tell(batch: Batch): void {
+    for (let report = batch.owed.shift(); report; report = batch.owed.shift()) report();
+  }
+
   private closeBatch(batch: Batch): void {
+    // Everything about the batch's files is said before it is said to be done.
+    this.tell(batch);
     if (batch.closed || this.destroyed) return;
 
     batch.closed = true;
@@ -393,19 +414,24 @@ function browserIsOffline(options: ResolvedOptions): boolean {
   return options.offlineCheck && !navigator.onLine;
 }
 
-/** The File to upload, reset. It is copied if it is being uploaded already. */
-function prepare(given: File): UploadFile {
+/** `given` itself, unless it is a Blob or is already being uploaded. */
+function asFile(given: File): File {
+  return given instanceof File && !inFlight.has(given) ? given : copyOf(given);
+}
+
+function copyOf(given: File): File {
   // 2.x also took a Blob, such as from a canvas, and named it like a pasted file.
   const source: Blob & Partial<Pick<File, 'name' | 'lastModified'>> = given;
-  const own =
-    source instanceof File && !inFlight.has(source)
-      ? source
-      : new File([source], source.name || filenameFromFile({ name: '' }), {
-          type: source.type,
-          lastModified: source.lastModified,
-        });
 
-  return Object.assign(own, {
+  return new File([source], source.name || filenameFromFile({ name: '' }), {
+    type: source.type,
+    lastModified: source.lastModified,
+  });
+}
+
+/** Clears what an upload records on a File. */
+function reset(file: File): UploadFile {
+  return Object.assign(file, {
     status: 'queued' as const,
     progress: 0,
     s3: undefined,
