@@ -68,7 +68,6 @@ describe('requests', () => {
 
     const fields = Object.fromEntries(complete.fields);
     expect(fields).toMatchObject({
-      bucket: 'localhost-4100',
       'extraParams[userId]': '7',
       'file[name]': 'a_b.txt',
       'file[s3Path]': 'abc/a.txt',
@@ -78,6 +77,8 @@ describe('requests', () => {
       key: 'k',
     });
     expect(fields['file[lastModified]']).toMatch(/^\d+$/);
+    // The API takes the bucket from the key.
+    expect(fields).not.toHaveProperty('bucket');
   });
 });
 

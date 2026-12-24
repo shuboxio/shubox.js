@@ -14,7 +14,6 @@ export async function notifyComplete(
 ): Promise<void> {
   const request = async () => {
     const body = objectToFormData({
-      bucket: 'localhost-4100',
       extraParams: config.extraParams,
       file: {
         height: file.height,

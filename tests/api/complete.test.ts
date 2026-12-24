@@ -37,7 +37,6 @@ describe('notifyComplete', () => {
     expect(
       fields.map(([name]) => name).filter((name) => name !== 'file[lastModifiedDate]'),
     ).toEqual([
-      'bucket',
       'extraParams[userId]',
       'file[height]',
       'file[lastModified]',
@@ -50,7 +49,6 @@ describe('notifyComplete', () => {
       'key',
     ]);
     expect(Object.fromEntries(fields)).toMatchObject({
-      bucket: 'localhost-4100',
       'file[height]': '480',
       'file[width]': '640',
       'file[name]': 'a_b.png',

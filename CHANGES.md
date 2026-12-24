@@ -7,6 +7,10 @@
 - **`cdn` with a `bucketname.s3.amazonaws.com` URL** - the first folder of the object's path is no longer dropped.
 - **`require('shubox')`** - returns the class, with the errors attached, instead of an empty object.
 
+### Removed
+
+- **`bucket` in the completion request** - it was always `localhost-4100`, and Shubox takes the bucket from your key.
+
 ## 3.0.1
 
 ### Fixed
