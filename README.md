@@ -323,24 +323,24 @@ second Shubox on an element that already has one throws
 
 ## Options
 
-| Option | Default | |
-|---|---|---|
-| `key` | | Your Shubox key. `uuid` is an older name for it. |
-| `acceptedFiles` | `'image/*'` | MIME types, `type/*` wildcards and `.extensions`, comma separated. `null` allows any file. |
-| `maxFilesize` | `256` | Largest file, in MB (1024 × 1024 bytes). |
-| `maxFiles` | no limit | Most files in one batch. `1` makes the file dialog single-select. |
-| `clickable` | `true` | What opens the file dialog: the element (`true`), a selector or element, or nothing (`false`). Clicks on links, buttons and form controls inside the element are left to them. See below. |
-| `capture` | | Passed to the file input, for example `'user'` for the front camera. |
-| `successTemplate` | `'{{s3url}}'` | See [Form Elements](#form-elements). |
-| `uploadingTemplate` | `''` | See [Form Elements](#form-elements). |
-| `textBehavior` | `'replace'` | `'replace'`, `'append'` or `'insertAtCursor'`. |
-| `extraParams` | `{}` | Sent with each upload to your webhook. |
-| `s3Key` | | The key to store the file under. See below. |
-| `cdn` | | Replaces the bucket's address in `file.s3url`. |
-| `retryAttempts` | `3` | Tries after the first one, for every request. |
-| `timeout` | | Milliseconds. An upload gives up after this long with nothing sent (default 60000), a call to Shubox after this long in all (default 30000). |
-| `offlineCheck` | `true` | Notice when the browser goes offline. |
-| `baseUrl`, `signatureUrl`, `uploadUrl` | `https://api.shubox.io` | For pointing at another Shubox server. |
+| Option                                 | Default                 |                                                                                                                                                                                           |
+| -------------------------------------- | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `key`                                  |                         | Your Shubox key. `uuid` is an older name for it.                                                                                                                                          |
+| `acceptedFiles`                        | `'image/*'`             | MIME types, `type/*` wildcards and `.extensions`, comma separated. `null` allows any file.                                                                                                |
+| `maxFilesize`                          | `256`                   | Largest file, in MB (1024 × 1024 bytes).                                                                                                                                                  |
+| `maxFiles`                             | no limit                | Most files in one batch. `1` makes the file dialog single-select.                                                                                                                         |
+| `clickable`                            | `true`                  | What opens the file dialog: the element (`true`), a selector or element, or nothing (`false`). Clicks on links, buttons and form controls inside the element are left to them. See below. |
+| `capture`                              |                         | Passed to the file input, for example `'user'` for the front camera.                                                                                                                      |
+| `successTemplate`                      | `'{{s3url}}'`           | See [Form Elements](#form-elements).                                                                                                                                                      |
+| `uploadingTemplate`                    | `''`                    | See [Form Elements](#form-elements).                                                                                                                                                      |
+| `textBehavior`                         | `'replace'`             | `'replace'`, `'append'` or `'insertAtCursor'`.                                                                                                                                            |
+| `extraParams`                          | `{}`                    | Sent with each upload to your webhook.                                                                                                                                                    |
+| `s3Key`                                |                         | The key to store the file under. See below.                                                                                                                                               |
+| `cdn`                                  |                         | Replaces the bucket's address in `file.s3url`.                                                                                                                                            |
+| `retryAttempts`                        | `3`                     | Tries after the first one, for every request.                                                                                                                                             |
+| `timeout`                              |                         | Milliseconds. An upload gives up after this long with nothing sent (default 60000), a call to Shubox after this long in all (default 30000).                                              |
+| `offlineCheck`                         | `true`                  | Notice when the browser goes offline.                                                                                                                                                     |
+| `baseUrl`, `signatureUrl`, `uploadUrl` | `https://api.shubox.io` | For pointing at another Shubox server.                                                                                                                                                    |
 
 When `clickable` is a selector or element and Shubox has several elements, each
 thing clicked opens the dialog for one of them: the one that shares the closest
@@ -419,19 +419,19 @@ Every event except `shubox:queuecomplete` has `detail.file` and
 `detail.cancel()`. `cancel()` stops that file; it does nothing once the file has
 reached S3.
 
-| Event | When | Also in `detail` |
-|---|---|---|
-| `shubox:added` | A file passed the checks and is queued. | |
-| `shubox:sending` | Just before each attempt to send to S3. Append to `formData` here; the file is appended after. | `formData`, `xhr` |
-| `shubox:progress` | More of the file has been sent. | |
-| `shubox:success` | The file is uploaded. | |
-| `shubox:error` | A file was rejected or failed. Rejected files have not been `added`. | `error` |
-| `shubox:canceled` | `cancel()` was called. | |
-| `shubox:timeout` | Signing or sending a file timed out. It may still be retried. | `timeout` |
-| `shubox:retry:start` | The first retry for a file. | `error`, `maxRetries` |
-| `shubox:retry:attempt` | Each retry. | `error`, `attempt`, `delay`, `maxRetries` |
-| `shubox:recovered` | The upload succeeded after retrying, and the completion call got through. Fires before `success`. | `attemptCount` |
-| `shubox:queuecomplete` | Every file in the batch has ended. No file. | |
+| Event                  | When                                                                                              | Also in `detail`                          |
+| ---------------------- | ------------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| `shubox:added`         | A file passed the checks and is queued.                                                           |                                           |
+| `shubox:sending`       | Just before each attempt to send to S3. Append to `formData` here; the file is appended after.    | `formData`, `xhr`                         |
+| `shubox:progress`      | More of the file has been sent.                                                                   |                                           |
+| `shubox:success`       | The file is uploaded.                                                                             |                                           |
+| `shubox:error`         | A file was rejected or failed. Rejected files have not been `added`.                              | `error`                                   |
+| `shubox:canceled`      | `cancel()` was called.                                                                            |                                           |
+| `shubox:timeout`       | Signing or sending a file timed out. It may still be retried.                                     | `timeout`                                 |
+| `shubox:retry:start`   | The first retry for a file.                                                                       | `error`, `maxRetries`                     |
+| `shubox:retry:attempt` | Each retry.                                                                                       | `error`, `attempt`, `delay`, `maxRetries` |
+| `shubox:recovered`     | The upload succeeded after retrying, and the completion call got through. Fires before `success`. | `attemptCount`                            |
+| `shubox:queuecomplete` | Every file in the batch has ended. No file.                                                       |                                           |
 
 Shubox does not wait for listeners, and one that throws does not stop an upload.
 
@@ -439,13 +439,13 @@ Shubox does not wait for listeners, and one that throws does not stop an upload.
 
 `detail.file` is the `File` itself, with these added:
 
-| Property | |
-|---|---|
-| `s3` | Its key in the bucket. |
-| `s3url` | Its URL, on your `cdn` if you set one. |
+| Property          |                                                                                                                 |
+| ----------------- | --------------------------------------------------------------------------------------------------------------- |
+| `s3`              | Its key in the bucket.                                                                                          |
+| `s3url`           | Its URL, on your `cdn` if you set one.                                                                          |
 | `width`, `height` | In pixels, for images the browser can decode. Set by the time `shubox:sending` fires, and sent to your webhook. |
-| `status` | `'queued'`, `'uploading'`, `'success'`, `'error'` or `'canceled'`. |
-| `progress` | 0 to 1. |
+| `status`          | `'queued'`, `'uploading'`, `'success'`, `'error'` or `'canceled'`.                                              |
+| `progress`        | 0 to 1.                                                                                                         |
 
 In TypeScript this is `UploadFile`.
 
@@ -453,13 +453,13 @@ In TypeScript this is `UploadFile`.
 
 Shubox ships no CSS. It describes what each element is doing:
 
-| On the element | |
-|---|---|
-| `data-shubox-state` | `idle`, `dragover`, `uploading`, `success`, `error` or `offline` |
-| `--shubox-progress` | CSS variable, 0 to 1, weighted by file size |
-| `data-shubox-progress` | Whole number, 0 to 100; absent when idle |
-| `data-shubox-offline` | `"true"` while offline |
-| classes | `shubox-uploading`, `shubox-success`, `shubox-error`, `shubox-offline` |
+| On the element         |                                                                        |
+| ---------------------- | ---------------------------------------------------------------------- |
+| `data-shubox-state`    | `idle`, `dragover`, `uploading`, `success`, `error` or `offline`       |
+| `--shubox-progress`    | CSS variable, 0 to 1, weighted by file size                            |
+| `data-shubox-progress` | Whole number, 0 to 100; absent when idle                               |
+| `data-shubox-offline`  | `"true"` while offline                                                 |
+| classes                | `shubox-uploading`, `shubox-success`, `shubox-error`, `shubox-offline` |
 
 A _batch_ starts when a file is added while nothing is queued or uploading.
 With several files the state is the first that applies of: offline, dragover,
@@ -470,12 +470,23 @@ uploading, error (any file in the batch failed), success, idle. `success` and
 .upload {
   cursor: pointer;
   border: 2px dashed silver;
-  background: linear-gradient(to right, #bce29e calc(var(--shubox-progress, 0) * 100%), transparent 0);
+  background: linear-gradient(
+    to right,
+    #bce29e calc(var(--shubox-progress, 0) * 100%),
+    transparent 0
+  );
 }
 
-.upload[data-shubox-state='dragover'] { border-color: #7c5cd1; }
-.upload[data-shubox-state='error'] { border-color: crimson; }
-.upload[data-shubox-state='offline'] { opacity: 0.5; cursor: not-allowed; }
+.upload[data-shubox-state='dragover'] {
+  border-color: #7c5cd1;
+}
+.upload[data-shubox-state='error'] {
+  border-color: crimson;
+}
+.upload[data-shubox-state='offline'] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
 ```
 
 ## Errors, Retries and Offline
@@ -483,14 +494,14 @@ uploading, error (any file in the batch failed), success, idle. `success` and
 `detail.error` on `shubox:error` is always one of these classes, each of which
 extends `ShuboxError`:
 
-| Class | |
-|---|---|
-| `ValidationError` | The file was rejected: its type, size, or the `maxFiles` limit. |
-| `SignatureError` | Shubox would not sign the upload. |
-| `UploadError` | S3 refused the file (`statusCode`), or the completion call was refused. |
-| `NetworkError` | A request could not get through, or got 429 or a 5xx. |
-| `TimeoutError` | A request took too long. |
-| `OfflineError` | The browser is offline. |
+| Class             |                                                                         |
+| ----------------- | ----------------------------------------------------------------------- |
+| `ValidationError` | The file was rejected: its type, size, or the `maxFiles` limit.         |
+| `SignatureError`  | Shubox would not sign the upload.                                       |
+| `UploadError`     | S3 refused the file (`statusCode`), or the completion call was refused. |
+| `NetworkError`    | A request could not get through, or got 429 or a 5xx.                   |
+| `TimeoutError`    | A request took too long.                                                |
+| `OfflineError`    | The browser is offline.                                                 |
 
 They are named exports; with a `<script>` tag they are properties of `Shubox`,
 such as `Shubox.OfflineError`. Each has `code`, `message`, `recoverable` and
@@ -563,18 +574,20 @@ new Shubox('#upload', { key, success: (file) => save(file.s3url) });
 
 // 3.0
 new Shubox('#upload', { key });
-document.getElementById('upload').addEventListener('shubox:success', (e) => save(e.detail.file.s3url));
+document
+  .getElementById('upload')
+  .addEventListener('shubox:success', (e) => save(e.detail.file.s3url));
 ```
 
-| 2.x option | 3.0 |
-|---|---|
-| `addedfile` | `shubox:added` |
-| `sending(file, xhr, formData)` | `shubox:sending` (`detail.file`, `detail.xhr`, `detail.formData`) |
-| `success` | `shubox:success` |
-| `error(file, message)` | `shubox:error`; `detail.error` is always a `ShuboxError`, never a string |
-| `canceled`, `removedfile` | `shubox:canceled` |
-| `queuecomplete` | `shubox:queuecomplete` |
-| `onRetry` | `shubox:retry:attempt` |
+| 2.x option                     | 3.0                                                                      |
+| ------------------------------ | ------------------------------------------------------------------------ |
+| `addedfile`                    | `shubox:added`                                                           |
+| `sending(file, xhr, formData)` | `shubox:sending` (`detail.file`, `detail.xhr`, `detail.formData`)        |
+| `success`                      | `shubox:success`                                                         |
+| `error(file, message)`         | `shubox:error`; `detail.error` is always a `ShuboxError`, never a string |
+| `canceled`, `removedfile`      | `shubox:canceled`                                                        |
+| `queuecomplete`                | `shubox:queuecomplete`                                                   |
+| `onRetry`                      | `shubox:retry:attempt`                                                   |
 
 ## Removed
 

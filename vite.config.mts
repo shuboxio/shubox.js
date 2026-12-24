@@ -1,7 +1,7 @@
-import { defineConfig } from "vite";
-import typescript from "@rollup/plugin-typescript";
-import path from "path";
-import { typescriptPaths } from "rollup-plugin-typescript-paths";
+import { defineConfig } from 'vite';
+import typescript from '@rollup/plugin-typescript';
+import path from 'path';
+import { typescriptPaths } from 'rollup-plugin-typescript-paths';
 
 // Two builds, because the two formats export differently: `vite build` makes the
 // ES module (and the type declarations), `vite build --mode umd` the script-tag one.
@@ -13,8 +13,8 @@ export default defineConfig(({ mode }) => {
     resolve: {
       alias: [
         {
-          find: "~",
-          replacement: path.resolve(__dirname, "./src"),
+          find: '~',
+          replacement: path.resolve(__dirname, './src'),
         },
       ],
     },
@@ -31,9 +31,9 @@ export default defineConfig(({ mode }) => {
       minify: true,
       reportCompressedSize: true,
       lib: {
-        entry: path.resolve(__dirname, umd ? "src/shubox.umd.ts" : "src/shubox.ts"),
-        formats: umd ? ["umd"] : ["es"],
-        name: "Shubox",
+        entry: path.resolve(__dirname, umd ? 'src/shubox.umd.ts' : 'src/shubox.ts'),
+        formats: umd ? ['umd'] : ['es'],
+        name: 'Shubox',
       },
       rollupOptions: {
         external: [],
@@ -46,12 +46,12 @@ export default defineConfig(({ mode }) => {
               typescript({
                 sourceMap: false,
                 declaration: true,
-                outDir: "dist",
+                outDir: 'dist',
               }),
             ],
         output: umd
-          ? { format: "umd", name: "Shubox", entryFileNames: "shubox.umd.js" }
-          : { format: "es", entryFileNames: "shubox.es.js" },
+          ? { format: 'umd', name: 'Shubox', entryFileNames: 'shubox.umd.js' }
+          : { format: 'es', entryFileNames: 'shubox.es.js' },
       },
     },
   };

@@ -135,6 +135,7 @@ Per file: check → `added` → queue → signature → dimensions (awaited befo
 ### Task 8: Switch over and delete the old code
 
 **Files:**
+
 - Create: `src/shubox/core/Shubox.ts` (rewrite), `tests/core/shubox.test.ts`
 - Modify: `src/shubox.ts`, `src/shubox/index.ts`, `core/types.ts`, `errors/`, `package.json` (no `dependencies`; `npm uninstall dropzone @types/dropzone`), `bin/check-package.js`, `vite.config.mts` if needed
 - Delete: `core/ShuboxCallbacks.ts`, `ShuboxOptions.ts`, `api/ApiClient.ts`, `fetchWithRetry.ts`, `uploadCompleteEvent.ts`, `transforms/`, `dom/DomRenderer.ts`, `ResourceManager.ts`, `errors/ErrorHandler.ts`, `events/`, `utils/config.ts`, `TransformError`, and every old test of a deleted module or of `Shubox.instances`/callbacks. Keep `errors`, `objectToFormData`, `filenameFromFile`, `insert_at_cursor` tests (minus transform cases).

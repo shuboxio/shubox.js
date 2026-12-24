@@ -63,8 +63,8 @@ or element's state. (Today neither happens.)
 
 ```ts
 const shubox = new Shubox('.upload', options);
-shubox.upload(file);   // to the first matched element
-shubox.destroy();      // removes listeners and inputs, aborts uploads
+shubox.upload(file); // to the first matched element
+shubox.destroy(); // removes listeners and inputs, aborts uploads
 ```
 
 Removed: `Shubox.instances`, `shubox.element`, `shubox.callbacks`, and the
@@ -122,17 +122,17 @@ the next batch.
 Each uploader dispatches its events on its own element, and they bubble. So an
 app can listen on one element, or once on `document` and use `event.target`.
 
-| Event | `detail`, besides `file` and `cancel()` |
-|---|---|
-| `shubox:added` | |
-| `shubox:sending` | `formData`, `xhr`; fired before `file` is appended |
-| `shubox:progress` | |
-| `shubox:success` | |
-| `shubox:error` | `error` |
-| `shubox:canceled` | |
-| `shubox:timeout` | `timeout` |
-| `shubox:retry:start`, `shubox:retry:attempt`, `shubox:recovered` | as today |
-| `shubox:queuecomplete` | no file; once per batch, when every file has ended |
+| Event                                                            | `detail`, besides `file` and `cancel()`            |
+| ---------------------------------------------------------------- | -------------------------------------------------- |
+| `shubox:added`                                                   |                                                    |
+| `shubox:sending`                                                 | `formData`, `xhr`; fired before `file` is appended |
+| `shubox:progress`                                                |                                                    |
+| `shubox:success`                                                 |                                                    |
+| `shubox:error`                                                   | `error`                                            |
+| `shubox:canceled`                                                |                                                    |
+| `shubox:timeout`                                                 | `timeout`                                          |
+| `shubox:retry:start`, `shubox:retry:attempt`, `shubox:recovered` | as today                                           |
+| `shubox:queuecomplete`                                           | no file; once per batch, when every file has ended |
 
 The package types these on `HTMLElementEventMap`, so `detail` is typed in
 `addEventListener`. Listeners are not awaited, and one that throws does not stop

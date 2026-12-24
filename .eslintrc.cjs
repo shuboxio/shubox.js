@@ -4,7 +4,7 @@ module.exports = {
   parser: '@typescript-eslint/parser',
   parserOptions: {
     ecmaVersion: 2021,
-    sourceType: 'module'
+    sourceType: 'module',
     // Intentionally omit `project` to avoid type-aware (slow) rules
   },
   plugins: ['@typescript-eslint', 'import'],
@@ -14,7 +14,7 @@ module.exports = {
     'plugin:import/errors',
     'plugin:import/warnings',
     'plugin:import/typescript',
-    'prettier'
+    'prettier',
   ],
   rules: {
     'no-console': 'off',
@@ -24,7 +24,7 @@ module.exports = {
     'no-prototype-builtins': 'off',
     'no-useless-escape': 'off',
     '@typescript-eslint/no-this-alias': 'off',
-    'import/order': ['warn', { 'newlines-between': 'always' }]
+    'import/order': ['warn', { 'newlines-between': 'always' }],
   },
-  settings: { 'import/resolver': { typescript: {} } }
+  settings: { 'import/resolver': { typescript: {} } },
 };
