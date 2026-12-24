@@ -29,7 +29,8 @@
     "preview": "vite preview",
     "lint": "eslint \"src/**/*.{ts,tsx,js,jsx}\" --ext .ts,.js",
     "lint:fix": "eslint \"src/**/*.{ts,tsx,js,jsx}\" --ext .ts,.js --fix",
-    "format": "prettier --write \"**/*.{ts,tsx,js,jsx,json,md,css,html}\"",
+    "format": "prettier --write \"**/*.{ts,tsx,js,jsx,mts,cts,mjs,cjs,json,md,css,html}\"",
+    "format:check": "prettier --check \"**/*.{ts,tsx,js,jsx,mts,cts,mjs,cjs,json,md,css,html}\"",
     "test:package": "tsc && vite build && vite build --mode umd && node bin/check-package.js",
     "prepublishOnly": "npm run build && node bin/check-package.js"
   },

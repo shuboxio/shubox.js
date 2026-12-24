@@ -25,7 +25,7 @@ jobs:
         run: npm run lint
 
       - name: Check formatting with Prettier
-        run: npm run format -- --check
+        run: npm run format:check
 
   test:
     needs: lint
