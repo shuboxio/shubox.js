@@ -70,3 +70,6 @@ jobs:
 
       - name: Run build
         run: npm run build
+
+      - name: Check the built package
+        run: node bin/check-package.js

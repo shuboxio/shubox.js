@@ -39,7 +39,7 @@ export interface ShuboxDropzoneFile extends Dropzone.DropzoneFile {
   transforms?: Record<string, TransformResult>;
   transform?: TransformResult;
   _shuboxRetryCount?: number;
-  _shuboxRetryTimeout?: NodeJS.Timeout;
+  _shuboxRetryTimeout?: ReturnType<typeof setTimeout>;
 }
 
 /**

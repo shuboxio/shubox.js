@@ -107,6 +107,8 @@ Require the Shubox library in your JS, via ES module:
 import Shubox from 'shubox';
 ```
 
+TypeScript type declarations are included.
+
 ### Or via the UMD module (IIFE)
 
 Download and embed the shubox js file directly in your html
@@ -1244,6 +1246,12 @@ Run all tests:
 npm test
 ```
 
+Check that the built package can be imported and type-checked by an app:
+
+```sh
+npm run test:package
+```
+
 ### Building the Project
 
 Build with TypeScript and Vite:
@@ -1254,8 +1262,8 @@ npm run build
 
 This produces:
 
-- ES module: `dist/shubox.es.js` (115.98 kB)
-- UMD module: `dist/shubox.umd.js` (65.39 kB)
+- ES module: `dist/shubox.es.js` (118.95 kB)
+- UMD module: `dist/shubox.umd.js` (64.85 kB)
 - Type declarations in `dist/src/shubox/`
 
 ### Adding New Features

@@ -2,6 +2,19 @@
 
 ## Master
 
+## 2.0.1
+
+### Fixed
+
+- **Vitest import** - `import Shubox from 'shubox'` no longer resolves to `undefined`. Added an `exports` field to `package.json`.
+- **Missing types** - Type declarations are now found by TypeScript.
+- **Type dependencies** - `@types/dropzone` is now installed with the library, and the types no longer require Node's type definitions.
+
+### Changed
+
+- **Package paths** - Because of the new `exports` field, only `shubox` itself can be imported. Deep imports such as `shubox/dist/shubox.umd.js` no longer resolve.
+- **Tooling** - Updated development dependencies (including TypeScript 6) to clear `npm audit` warnings.
+
 ## 2.0.0
 
 ### Added
