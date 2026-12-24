@@ -1,5 +1,11 @@
 # Shubox.js Changes
 
+## Unreleased
+
+### Fixed
+
+- **`cdn` with a `bucketname.s3.amazonaws.com` URL** - the first folder of the object's path is no longer dropped.
+
 ## 3.0.1
 
 ### Fixed

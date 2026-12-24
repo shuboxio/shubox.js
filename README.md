@@ -354,8 +354,12 @@ files behind a CDN, or a hostname that lives between a web browser and the S3
 bucket, use the `cdn` option.
 
 ```javascript
-cdn: 'https://cdn.example.com'; // will replace "https://s3.amazonaws.com/bucketname"
+cdn: 'https://cdn.example.com';
 ```
+
+It replaces the bucket's address, whether S3 gives that as
+`https://s3.amazonaws.com/bucketname` or `https://bucketname.s3.amazonaws.com`.
+The rest of the object's path is kept.
 
 ### `s3Key`
 

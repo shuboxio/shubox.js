@@ -5,7 +5,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import Shubox from '../../src/shubox';
-import { fakeNetwork, S3_URL } from '../support/network';
+import { fakeNetwork, S3_URL, SIGNATURE } from '../support/network';
 
 const textFile = () => new File(['hi'], 'a b.txt', { type: 'text/plain' });
 
@@ -143,5 +143,59 @@ describe('the page', () => {
     await upload(setup('<textarea id="u"></textarea>', { cdn: 'https://cdn.test' }));
 
     expect(textarea().value).toBe('https://cdn.test/abc/a.txt');
+  });
+
+  // The API signs a path-style endpoint, but S3 may answer in either style.
+  it.each([
+    [
+      'a virtual-hosted URL',
+      'sandbox',
+      'https://sandbox.s3.amazonaws.com/uuid%2Frandom%2Flogo.png',
+      'uuid/random/logo.png',
+    ],
+    [
+      'a path-style URL',
+      'sandbox',
+      'https://s3.amazonaws.com/sandbox/uuid%2Frandom%2Flogo.png',
+      'uuid/random/logo.png',
+    ],
+    [
+      // A path-style URL can name the region differently from the endpoint.
+      'a regional path-style URL',
+      'sandbox',
+      'https://s3.us-west-2.amazonaws.com/sandbox/uuid%2Frandom%2Flogo.png',
+      'uuid/random/logo.png',
+    ],
+    // A hosted bucket's keys start with the bucket's own name.
+    [
+      'a virtual-hosted URL whose key starts with the bucket name',
+      'photos',
+      'https://photos.s3.amazonaws.com/photos%2Frandom%2Flogo.png',
+      'photos/random/logo.png',
+    ],
+    [
+      'a path-style URL whose key starts with the bucket name',
+      'photos',
+      'https://s3.amazonaws.com/photos/photos%2Frandom%2Flogo.png',
+      'photos/random/logo.png',
+    ],
+    [
+      'a virtual-hosted URL for a bucket with dots in its name',
+      'img.example.com',
+      'https://img.example.com.s3.amazonaws.com/random%2Flogo.png',
+      'random/logo.png',
+    ],
+  ])('keeps the whole object path on the CDN, given %s', async (_, bucket, location, path) => {
+    network.restore();
+    network = fakeNetwork({
+      holdS3: true,
+      signature: { ...SIGNATURE, aws_endpoint: `https://s3.amazonaws.com/${bucket}/` },
+    });
+
+    await upload(setup('<textarea id="u"></textarea>', { cdn: 'https://cdn.test' }));
+    network.xhrs[0].respond(201, `<PostResponse><Location>${location}</Location></PostResponse>`);
+    await network.settle();
+
+    expect(textarea().value).toBe(`https://cdn.test/${path}`);
   });
 });

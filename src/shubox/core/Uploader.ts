@@ -233,7 +233,7 @@ export class Uploader {
       const url = await this.send(job, signature);
       job.uploaded = true;
       file.progress = 1;
-      file.s3url = this.publicUrl(url);
+      file.s3url = this.publicUrl(url, signature.aws_endpoint);
       this.render();
 
       // The file is uploaded whether or not this call gets through.
@@ -375,10 +375,10 @@ export class Uploader {
     emit(this.el, name, { file, cancel, ...extra } as unknown as ShuboxEventDetails[Name]);
   }
 
-  private publicUrl(url: string): string {
+  private publicUrl(url: string, endpoint: string): string {
     const { cdn } = this.options;
 
-    return cdn ? `${cdn}/${url.split('/').slice(4).join('/')}` : url;
+    return cdn ? `${cdn}/${objectPath(url, endpoint)}` : url;
   }
 
   private render(): void {
@@ -408,6 +408,20 @@ export class Uploader {
 
     return files.reduce((sum, file) => sum + file.size * file.progress, 0) / size;
   }
+}
+
+/**
+ * The path of an uploaded object, without the bucket. S3 may answer with a
+ * path-style URL (host/bucket/key) or a virtual-hosted one (bucket.host/key).
+ */
+function objectPath(url: string, endpoint: string): string {
+  const [, , host = '', ...path] = url.split('/');
+  // The endpoint Shubox signs is path-style, so it names the bucket.
+  const [, , , bucket] = endpoint.split('/');
+  // A key may start with the bucket's name, so the host has to be checked too.
+  const pathStyle = path[0] === bucket && !host.startsWith(`${bucket}.`);
+
+  return path.slice(pathStyle ? 1 : 0).join('/');
 }
 
 function browserIsOffline(options: ResolvedOptions): boolean {
