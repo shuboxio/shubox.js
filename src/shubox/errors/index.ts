@@ -1,1 +1,1 @@
-export * from './ShuboxError';
+export * from './ShuboxError.js';

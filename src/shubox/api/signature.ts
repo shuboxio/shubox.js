@@ -1,10 +1,10 @@
-import type { SignatureResponse } from '../core/types';
-import { SignatureError } from '../errors/ShuboxError';
-import { filenameFromFile } from '../utils/filenameFromFile';
-import { objectToFormData } from '../utils/objectToFormData';
+import type { SignatureResponse } from '../core/types.js';
+import { SignatureError } from '../errors/ShuboxError.js';
+import { filenameFromFile } from '../utils/filenameFromFile.js';
+import { objectToFormData } from '../utils/objectToFormData.js';
 
-import { postToApi, type ApiConfig } from './post';
-import { withRetry, type RetryOptions } from './retry';
+import { postToApi, type ApiConfig } from './post.js';
+import { withRetry, type RetryOptions } from './retry.js';
 
 /**
  * The name Shubox knows the file by. A nameless (pasted) file is named after

@@ -1,5 +1,5 @@
-import { NetworkError, TimeoutError } from '../errors/ShuboxError';
-import type { ExtraParams } from '../core/types';
+import { NetworkError, TimeoutError } from '../errors/ShuboxError.js';
+import type { ExtraParams } from '../core/types.js';
 
 export interface ApiConfig {
   signatureUrl: string;

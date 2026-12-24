@@ -1,27 +1,27 @@
-import { notifyComplete } from '../api/complete';
-import type { RetryOptions } from '../api/retry';
-import { withRetry } from '../api/retry';
-import { postToS3 } from '../api/s3';
-import { fetchSignature } from '../api/signature';
-import { createFormWriter } from '../dom/formValue';
-import { clearState, renderState, type ElementState } from '../dom/state';
+import { notifyComplete } from '../api/complete.js';
+import type { RetryOptions } from '../api/retry.js';
+import { withRetry } from '../api/retry.js';
+import { postToS3 } from '../api/s3.js';
+import { fetchSignature } from '../api/signature.js';
+import { createFormWriter } from '../dom/formValue.js';
+import { clearState, renderState, type ElementState } from '../dom/state.js';
 import {
   OfflineError,
   ShuboxError,
   TimeoutError,
   UploadError,
   ValidationError,
-} from '../errors/ShuboxError';
-import { rejectReason } from '../files/accept';
-import { readDimensions } from '../files/dimensions';
-import { attachDrop } from '../input/drop';
-import { attachPaste } from '../input/paste';
-import { attachPicker } from '../input/picker';
-import { filenameFromFile } from '../utils/filenameFromFile';
+} from '../errors/ShuboxError.js';
+import { rejectReason } from '../files/accept.js';
+import { readDimensions } from '../files/dimensions.js';
+import { attachDrop } from '../input/drop.js';
+import { attachPaste } from '../input/paste.js';
+import { attachPicker } from '../input/picker.js';
+import { filenameFromFile } from '../utils/filenameFromFile.js';
 
-import { emit, type ShuboxEventDetails, type ShuboxFileEventDetail } from './events';
-import type { ResolvedOptions } from './options';
-import type { SignatureResponse, UploadFile } from './types';
+import { emit, type ShuboxEventDetails, type ShuboxFileEventDetail } from './events.js';
+import type { ResolvedOptions } from './options.js';
+import type { SignatureResponse, UploadFile } from './types.js';
 
 const CONCURRENCY = 2;
 

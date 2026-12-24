@@ -1,4 +1,4 @@
-import { NetworkError, ShuboxError, TimeoutError, UploadError } from '../errors/ShuboxError';
+import { NetworkError, ShuboxError, TimeoutError, UploadError } from '../errors/ShuboxError.js';
 
 export function isRetryableStatus(status: number | undefined): boolean {
   return status !== undefined && (status === 429 || status >= 500);

@@ -12,15 +12,24 @@
   "jsdelivr": "./dist/shubox.umd.js",
   "exports": {
     ".": {
-      "types": "./dist/src/shubox.d.ts",
-      "import": "./dist/shubox.es.js",
-      "require": "./dist/shubox.cjs",
-      "default": "./dist/shubox.cjs"
+      "import": {
+        "types": "./dist/src/shubox.d.ts",
+        "default": "./dist/shubox.es.js"
+      },
+      "require": {
+        "types": "./types/shubox.d.cts",
+        "default": "./dist/shubox.cjs"
+      },
+      "default": {
+        "types": "./types/shubox.d.cts",
+        "default": "./dist/shubox.cjs"
+      }
     }
   },
   "type": "module",
   "files": [
-    "dist"
+    "dist",
+    "types"
   ],
   "scripts": {
     "prepare": "npx lefthook install",
@@ -47,6 +56,7 @@
     "@typescript-eslint/parser": "^8.46.2",
     "eslint": "^9.39.0",
     "eslint-config-prettier": "^10.1.8",
+    "eslint-import-resolver-typescript": "^4.4.6",
     "eslint-plugin-import": "^2.32.0",
     "jsdom": "^27.3.0",
     "lefthook": "^2.0.2",

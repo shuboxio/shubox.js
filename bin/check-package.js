@@ -153,26 +153,89 @@ export const options: ShuboxUserOptions = { key: 'k', maxFiles: 1 };
 `,
   );
 
+  // A CommonJS app gets the class itself from require(), and the types must say so.
   writeFileSync(
-    join(app, 'tsconfig.json'),
-    JSON.stringify({
-      compilerOptions: {
-        target: 'ESNext',
-        lib: ['DOM', 'ESNext'],
-        module: 'ESNext',
-        moduleResolution: 'bundler',
-        strict: true,
-        noEmit: true,
-        skipLibCheck: false,
-      },
-      files: ['types.ts'],
-    }),
+    join(app, 'require-types.cts'),
+    `import Shubox = require('shubox');
+// These compile to require() too.
+import Default, { OfflineError, ShuboxError } from 'shubox';
+import type * as esm from 'shubox' with { 'resolution-mode': 'import' };
+
+type IsAny<T> = 0 extends 1 & T ? true : false;
+export const typed: IsAny<typeof Shubox> = false;
+
+export const shubox: Shubox = new Default('#upload', { key: 'k' });
+export const options: Shubox.ShuboxUserOptions = { key: 'k', maxFiles: 1 };
+
+export const errors: (new (...args: never[]) => Shubox.ShuboxError)[] = [
+  Shubox.NetworkError,
+  Shubox.OfflineError,
+  Shubox.SignatureError,
+  Shubox.TimeoutError,
+  Shubox.UploadError,
+  Shubox.ValidationError,
+];
+export const isOffline = (error: ShuboxError) => error instanceof OfflineError;
+
+export type Exported = [
+  Shubox.ExtraParams,
+  Shubox.ShuboxEventDetails,
+  Shubox.ShuboxEventMap,
+  Shubox.ShuboxFileEventDetail,
+  Shubox.UploadFile,
+  Shubox.UploadStatus,
+];
+
+// Whatever the ES module exports by name is also a property of the class.
+type Missing = Exclude<keyof typeof esm, 'default' | keyof typeof Shubox>;
+export const complete: [Missing] extends [never] ? true : Missing = true;
+
+// @ts-expect-error: there is no \`default\` on what require() gives.
+Shubox.default;
+
+export const listen = (el: HTMLElement) =>
+  el.addEventListener('shubox:success', (event) => {
+    const url: string | undefined = event.detail.file.s3url;
+    return url;
+  });
+`,
   );
+
+  // \`bundler\` is how Vite and webpack apps resolve; the others are how node does.
+  const typeChecks = [
+    ['bundler', 'ESNext', 'types.ts'],
+    ['node16', 'node16', 'types.ts'],
+    ['node16', 'node16', 'require-types.cts'],
+    ['nodenext', 'nodenext', 'types.ts'],
+    ['nodenext', 'nodenext', 'require-types.cts'],
+  ].map(([moduleResolution, module, file]) => {
+    const config = `tsconfig.${moduleResolution}.${file}.json`;
+    writeFileSync(
+      join(app, config),
+      JSON.stringify({
+        compilerOptions: {
+          target: 'ESNext',
+          lib: ['DOM', 'ESNext'],
+          module,
+          moduleResolution,
+          strict: true,
+          noEmit: true,
+          skipLibCheck: false,
+        },
+        files: [file],
+      }),
+    );
+
+    return [
+      `Type check ${file} (${moduleResolution})`,
+      [join(repo, 'node_modules/.bin/tsc'), ['-p', config]],
+    ];
+  });
 
   const checks = {
     'Vitest import': [join(repo, 'node_modules/.bin/vitest'), ['run', '--environment', 'jsdom']],
     'CommonJS require': [process.execPath, ['require.cjs']],
-    'Type check': [join(repo, 'node_modules/.bin/tsc'), ['-p', 'tsconfig.json']],
+    ...Object.fromEntries(typeChecks),
   };
 
   for (const [name, [command, args]] of Object.entries(checks)) {

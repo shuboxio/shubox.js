@@ -1,6 +1,6 @@
-import type { UploadFile } from '../core/types';
+import type { UploadFile } from '../core/types.js';
 
-import { insertAtCursor } from './insertAtCursor';
+import { insertAtCursor } from './insertAtCursor.js';
 
 export interface FormValueOptions {
   successTemplate: string;

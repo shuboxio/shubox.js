@@ -1,6 +1,6 @@
-import type { ShuboxError } from '../errors/ShuboxError';
+import type { ShuboxError } from '../errors/ShuboxError.js';
 
-import type { UploadFile } from './types';
+import type { UploadFile } from './types.js';
 
 export interface ShuboxFileEventDetail {
   file: UploadFile;

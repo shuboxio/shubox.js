@@ -1,6 +1,6 @@
-import { NetworkError, TimeoutError, UploadError } from '../errors/ShuboxError';
+import { NetworkError, TimeoutError, UploadError } from '../errors/ShuboxError.js';
 
-import { isRetryableStatus } from './retry';
+import { isRetryableStatus } from './retry.js';
 
 export interface S3Options {
   /** Gives up after this many milliseconds in which nothing more was sent. */

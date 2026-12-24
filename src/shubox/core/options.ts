@@ -1,9 +1,9 @@
 import { version } from '../../../package.json';
-import type { ApiConfig } from '../api/post';
-import type { FormValueOptions } from '../dom/formValue';
-import type { Clickable, PickerOptions } from '../input/picker';
+import type { ApiConfig } from '../api/post.js';
+import type { FormValueOptions } from '../dom/formValue.js';
+import type { Clickable, PickerOptions } from '../input/picker.js';
 
-import type { ExtraParams } from './types';
+import type { ExtraParams } from './types.js';
 
 export interface ShuboxUserOptions {
   /** Your Shubox key. `uuid` is accepted as an older name for it. */

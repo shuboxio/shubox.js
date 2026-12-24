@@ -1,8 +1,8 @@
 import { version } from '../../../package.json';
-import { shareOut } from '../input/picker';
+import { shareOut } from '../input/picker.js';
 
-import { resolveOptions, warnAboutRemoved, type ShuboxUserOptions } from './options';
-import { Uploader } from './Uploader';
+import { resolveOptions, warnAboutRemoved, type ShuboxUserOptions } from './options.js';
+import { Uploader } from './Uploader.js';
 
 /** Elements that have an uploader, across every Shubox. */
 const attached = new WeakSet<Element>();

@@ -6,6 +6,7 @@
 
 - **`cdn` with a `bucketname.s3.amazonaws.com` URL** - the first folder of the object's path is no longer dropped.
 - **`require('shubox')`** - returns the class, with the errors attached, instead of an empty object.
+- **TypeScript with `node16` or `nodenext`** - the named error classes and typed events are found, and CommonJS apps get types that match what `require('shubox')` gives.
 
 ### Removed
 

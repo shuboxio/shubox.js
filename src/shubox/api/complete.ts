@@ -1,10 +1,10 @@
-import type { UploadFile } from '../core/types';
-import { UploadError } from '../errors/ShuboxError';
-import { objectToFormData } from '../utils/objectToFormData';
+import type { UploadFile } from '../core/types.js';
+import { UploadError } from '../errors/ShuboxError.js';
+import { objectToFormData } from '../utils/objectToFormData.js';
 
-import { postToApi, type ApiConfig } from './post';
-import { withRetry } from './retry';
-import { apiName } from './signature';
+import { postToApi, type ApiConfig } from './post.js';
+import { withRetry } from './retry.js';
+import { apiName } from './signature.js';
 
 /** Tells Shubox that a file reached S3. */
 export async function notifyComplete(
