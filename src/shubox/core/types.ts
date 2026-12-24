@@ -120,3 +120,18 @@ export interface ShuboxCallbackMethods {
   removedfile: (file: ShuboxDropzoneFile) => void;
   queuecomplete: () => void;
 }
+
+export type UploadStatus = 'queued' | 'uploading' | 'success' | 'error' | 'canceled';
+
+/** A File being uploaded, with what Shubox learns about it along the way. */
+export type UploadFile = File & {
+  /** The key in the bucket. */
+  s3?: string;
+  s3url?: string;
+  /** Pixels. Unset unless the file is an image the browser can decode. */
+  width?: number;
+  height?: number;
+  status: UploadStatus;
+  /** 0 to 1. */
+  progress: number;
+};
