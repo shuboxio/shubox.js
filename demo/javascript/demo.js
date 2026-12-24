@@ -1,171 +1,96 @@
 import Shubox from '../../src/shubox';
 
-new Shubox('#avatar', {
-  key: window.shuboxSandboxKey,
-  previewsContainer: false,
-  success: (file) => {
-    let img = new Image();
-    img.onload = () => {
-      let el = document.getElementById('avatar');
-      el.insertAdjacentHTML('beforeend', '<img src="' + file.s3url + '">');
-    };
+const key = window.shuboxSandboxKey;
+
+/** Runs `wire` with the element and a Shubox on it, if this page has the element. */
+const demo = (selector, options, wire = () => {}) => {
+  const el = document.querySelector(selector);
+  if (!el) return;
+
+  new Shubox(selector, { key, ...options });
+  wire(el);
+};
+
+demo('#avatar', { maxFiles: 1 }, (el) => {
+  el.addEventListener('shubox:success', ({ detail: { file } }) => {
+    const img = new Image();
+    img.onload = () => el.replaceChildren(img);
     img.src = file.s3url;
-  },
+  });
 });
 
-new Shubox('#shubox--multiple-files', {
-  key: window.shuboxSandboxKey,
-  previewsContainer: '#shubox--multiple-files-preview',
-  addedfile: () => {
-    console.log('added');
-  },
-  success: () => {
-    console.log('file uploaded');
-  },
-  queuecomplete: () => {
-    console.log('done');
-  },
+demo('#shubox--multiple-files', {}, (el) => {
+  const list = document.getElementById('shubox--multiple-files-list');
+  const rows = new Map();
+  // Rejected files are never `added`, so make rows as they are needed.
+  const row = (file) => {
+    if (!rows.has(file)) rows.set(file, list.appendChild(document.createElement('li')));
+    return rows.get(file);
+  };
+
+  el.addEventListener('shubox:added', ({ detail: { file, cancel } }) => {
+    row(file).textContent = `${file.name}: waiting (click to cancel)`;
+    row(file).addEventListener('click', cancel);
+  });
+  el.addEventListener('shubox:progress', ({ detail: { file } }) => {
+    row(file).textContent = `${file.name}: ${Math.round(file.progress * 100)}%`;
+  });
+  el.addEventListener('shubox:success', ({ detail: { file } }) => {
+    const link = document.createElement('a');
+    link.href = file.s3url;
+    link.textContent = file.width ? `${file.name} (${file.width}×${file.height})` : file.name;
+    row(file).replaceChildren(link);
+  });
+  el.addEventListener('shubox:error', ({ detail: { file, error } }) => {
+    row(file).textContent = `${file.name}: ${error.message}`;
+  });
+  el.addEventListener('shubox:canceled', ({ detail: { file } }) => row(file).remove());
 });
 
-new Shubox('#shubox--textarea', {
-  key: window.shuboxSandboxKey,
+demo('#shubox--textarea', {
   clickable: '#shubox--click-to-upload',
   uploadingTemplate: '![Uploading {{name}}...]()\n',
   successTemplate: '![{{name}}]({{s3url}})\n',
   textBehavior: 'append',
 });
 
-new Shubox('#shubox--textarea--cursor', {
-  key: window.shuboxSandboxKey,
-  clickable: null,
+demo('#shubox--textarea--cursor', {
+  clickable: false,
   uploadingTemplate: '![Uploading {{name}}...]()',
   successTemplate: '![{{name}}]({{s3url}})',
   textBehavior: 'insertAtCursor',
 });
 
-new Shubox('#shubox--textarea--append', {
-  key: window.shuboxSandboxKey,
-  clickable: null,
+demo('#shubox--textarea--append', {
+  clickable: false,
   textBehavior: 'append',
   uploadingTemplate: '![Uploading {{name}}...]()',
   successTemplate: '![{{name}}]({{s3url}})',
 });
 
-new Shubox('#shubox--textarea--replace', {
-  key: window.shuboxSandboxKey,
-  clickable: null,
-  // used intentionally to display deprecation warning
-  s3urlTemplate: 'Replaced with: {{s3url}} ',
-  textBehavior: 'replace',
-  uploadingTemplate: '![Uploading {{name}}...]()',
-  successTemplate: '![{{name}}]({{s3url}})',
+demo('#shubox--textarea--replace', {
+  clickable: false,
+  successTemplate: 'Replaced with: {{s3url}} ',
 });
 
-new Shubox('#avatar-cropped', {
-  key: window.shuboxSandboxKey,
-  previewsContainer: false,
-  maxFiles: 1,
-  transforms: {
-    // once the 200x200 AVIF is created and found, replace the image with this one
-    '200x200#.avif': (shuboxFile) => {
-      // once image is found, insert an `img`
-      // tag with that url as the src
-      const el = document.getElementById('avatar-cropped');
-      const img = document.createElement('img');
+demo('#avatar-events', { maxFiles: 1 }, (el) => {
+  const events = document.getElementById('events');
+  const log = (text) => {
+    events.appendChild(document.createElement('li')).textContent = text;
+  };
+  const on = (name, describe) => {
+    el.addEventListener(`shubox:${name}`, ({ detail }) => log(`${name}${describe(detail)}`));
+  };
+  const file = ({ file }) => ` ${file.name}`;
 
-      // when the image is loaded...
-      img.addEventListener('load', () => {
-        // ... append the new one
-        el.appendChild(img);
-      });
-
-      img.alt = 'cropped avif avatar';
-      img.className = 'avatar';
-      img.src = shuboxFile.transform.s3url;
-    },
-  },
-  // Handle transform errors (v1.1.0+)
-  error: (file, error) => {
-    if (error.code === 'TRANSFORM_ERROR') {
-      console.log(`Transform '${error.variant}' failed, but original uploaded:`, file.s3url);
-      // Could fall back to original image here
-    }
-  },
+  on('added', file);
+  on('sending', file);
+  on('success', file);
+  on('canceled', file);
+  on('queuecomplete', () => '');
+  on('error', ({ error }) => ` ${error.name}: ${error.message}`);
+  on('timeout', ({ timeout }) => ` after ${timeout}ms`);
+  on('retry:start', ({ maxRetries }) => ` (up to ${maxRetries})`);
+  on('retry:attempt', ({ attempt, delay }) => ` ${attempt}, in ${delay}ms`);
+  on('recovered', ({ attemptCount }) => ` on attempt ${attemptCount}`);
 });
-
-new Shubox('#avatar-events', {
-  key: window.shuboxSandboxKey,
-  previewsContainer: false,
-  maxFiles: 1,
-  retryAttempts: 3, // Retry failed uploads up to 3 times
-  timeout: 30000, // 30 second timeout
-  offlineCheck: true, // Enable offline detection
-
-  addedfile: (_file) => {
-    logEvent('Added file!');
-  },
-
-  error: (_file, error) => {
-    // Enhanced error handling with typed errors (v1.1.0+)
-    let errorMsg = 'Oops. Error: ';
-
-    if (typeof error === 'string') {
-      errorMsg += error;
-    } else if (error.code === 'OFFLINE_ERROR') {
-      errorMsg += 'You are offline. Please check your connection.';
-    } else if (error.code === 'TRANSFORM_ERROR') {
-      errorMsg += `Image processing failed for variant '${error.variant}'`;
-    } else if (error.code === 'TIMEOUT_ERROR') {
-      errorMsg += 'Upload timed out. Please try again.';
-    } else if (error.code === 'NETWORK_ERROR' && error.recoverable) {
-      errorMsg += 'Network error - failed after retries';
-    } else {
-      errorMsg += error.message || error;
-    }
-
-    logEvent(errorMsg);
-  },
-
-  onRetry: (attempt, error, _file) => {
-    logEvent(`Retry attempt ${attempt}: ${error.message}`);
-  },
-
-  queuecomplete: () => {
-    logEvent('Queue complete!');
-  },
-  sending: (_file, _xhr, _formData) => {
-    logEvent('Sending file!');
-  },
-  success: (_file, _responseText, _e) => {
-    logEvent('File sent!');
-  },
-});
-
-// Add event listeners for new Phase 4 events
-const avatarEventsElement = document.getElementById('avatar-events');
-if (avatarEventsElement) {
-  avatarEventsElement.addEventListener('shubox:retry:start', (e) => {
-    logEvent(`🔄 Starting retry (max ${e.detail.maxRetries} attempts)`);
-  });
-
-  avatarEventsElement.addEventListener('shubox:retry:attempt', (e) => {
-    logEvent(`🔄 Retry ${e.detail.attempt}/${e.detail.maxRetries} (waiting ${e.detail.delay}ms)`);
-  });
-
-  avatarEventsElement.addEventListener('shubox:recovered', (e) => {
-    logEvent(`✅ Upload recovered after ${e.detail.attemptCount} attempts!`);
-  });
-
-  avatarEventsElement.addEventListener('shubox:timeout', (e) => {
-    logEvent(`⏱️ Timeout after ${e.detail.timeout}ms`);
-  });
-
-  avatarEventsElement.addEventListener('shubox:error', (e) => {
-    logEvent(`❌ Error event: ${e.detail.error.code}`);
-  });
-}
-
-const logEvent = (e) => {
-  let eventsEl = document.getElementById('events');
-  eventsEl.innerHTML = ` ${eventsEl.innerHTML}\n<li>${e}</li>`;
-};

@@ -35,7 +35,7 @@
               <a href="/demo/index.html" class="pure-menu-link">Avatar Demo</a>
             </li>
             <li class="pure-menu-item multiple-files">
-              <a href="/demo/multiple-files.html" class="pure-menu-link">Multiple File Previews</a>
+              <a href="/demo/multiple-files.html" class="pure-menu-link">Multiple Files</a>
             </li>
             <li class="pure-menu-item standalone-script">
               <a href="/demo/standalone.html" class="pure-menu-link">Standalone Script</a>
@@ -48,15 +48,6 @@
             </li>
             <li class="pure-menu-item event-handlers">
               <a href="/demo/events.html" class="pure-menu-link">Event Handlers</a>
-            </li>
-            <li class="pure-menu-item webcam-photo">
-              <a href="/demo/webcam-photo.html" class="pure-menu-link">Webcam Photo</a>
-            </li>
-            <li class="pure-menu-item webcam-video">
-              <a href="/demo/webcam-video.html" class="pure-menu-link">Webcam Video</a>
-            </li>
-            <li class="pure-menu-item wait-for-a-variant">
-              <a href="/demo/await_generation.html" class="pure-menu-link">Image Variants</a>
             </li>
           </ul>
         </div>
@@ -90,17 +81,12 @@
 
         <script src="../dist/shubox.umd.js"></script>
         <script>
-          new Shubox('#avatar', {
-            key: shuboxSandboxKey,
-            previewsContainer: false,
-            success: function (file) {
-              img = new Image();
-              img.onload = function () {
-                el = document.getElementById('avatar');
-                el.insertAdjacentHTML('beforeend', '<img src="' + file.s3url + '">');
-              };
-              img.src = file.s3url;
-            },
+          new Shubox('#avatar', { key: shuboxSandboxKey, maxFiles: 1 });
+
+          document.getElementById('avatar').addEventListener('shubox:success', function (event) {
+            const img = new Image();
+            img.src = event.detail.file.s3url;
+            event.target.replaceChildren(img);
           });
         </script>
 

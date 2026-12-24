@@ -1,10 +1,41 @@
 # Shubox.js Changes
 
-## Master
+## 3.0.0
+
+Dropzone is gone: Shubox now uses the browser's own APIs and has no dependencies. See "Migrating from 2.x" in the README.
+
+### Added
+
+- **Events** - `shubox:added`, `sending`, `progress`, `success`, `canceled` and `queuecomplete`, alongside the existing error and retry events. Each has `detail.cancel()`, and they are typed in `addEventListener`.
+- **State for styling** - `data-shubox-state` and the `--shubox-progress` CSS variable on each element.
+- **`shubox.destroy()`** - removes everything Shubox added and aborts uploads.
+- **Types** - `ShuboxUserOptions`, `UploadFile`, `UploadStatus` and the event types are exported.
+
+### Changed
+
+- **Events replace callbacks.** `detail.error` is always a `ShuboxError`.
+- **Independent elements** - each matched element has its own options, state and uploads.
+- **Completion failure** - a file that reached S3 is a success; a failed completion call is then reported through `shubox:error`.
+- **Retries** - network failures, timeouts, 429 and 5xx are retried for every request, `retryAttempts` times after the first try.
+- **`maxFiles`** limits one batch.
+- **Offline** fails unfinished uploads with `OfflineError`.
+- **`data-shubox-progress`** is a whole number.
+- **Image size** - `width` and `height` are set before the upload starts, for images of any size.
 
 ### Removed
 
-- **Legacy browser code** - Dropped the Internet Explorer and pre-Chromium Edge paths from `insertAtCursor`. Only current Safari, Chrome and Firefox are targeted.
+- **Dropzone**, and with it its options, `.dz-*` classes, previews and dropped folders.
+- **Transforms** - `transforms`, `transformCallbacks`, `transformName` and `TransformError`.
+- **Callback options** - `addedfile`, `sending`, `success`, `error`, `canceled`, `queuecomplete`, `removedfile` and `onRetry`.
+- **`Shubox.instances`, `shubox.element`, `shubox.callbacks`** and the deprecated `s3urlTemplate`.
+- **Legacy browser code** - the Internet Explorer and pre-Chromium Edge paths.
+
+### Fixed
+
+- **Shared state between elements** - uploading to one element no longer styles another.
+- **`insertAtCursor`** without an `uploadingTemplate` inserts at the cursor, not at the start.
+- **Templates** fill every occurrence of a placeholder, and no longer write `undefined`.
+- **S3 retries** happen for network failures, timeouts and 5xx.
 
 ## 2.1.0
 
