@@ -654,6 +654,10 @@ npm run dev
 # ... then open up http://localhost:8888/demo/
 ```
 
+`npm run dev` first builds `dist/shubox.umd.js`, which the Standalone Script
+demo loads. Restart it to rebuild that file; the other demos use the source and
+update as you edit.
+
 ## Tests and Builds
 
 ```sh
