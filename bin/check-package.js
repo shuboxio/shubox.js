@@ -51,8 +51,65 @@ test('default import is the Shubox class', () => {
   );
 
   writeFileSync(
+    join(app, 'errors.test.js'),
+    `import { expect, test } from 'vitest';
+import Shubox, { OfflineError, ShuboxError } from 'shubox';
+
+test('errors raised by the library are instances of the exported classes', () => {
+  document.body.innerHTML = '<div id="upload"></div>';
+  const shubox = new Shubox('#upload', { key: 'test' });
+  let raised;
+  document
+    .getElementById('upload')
+    .addEventListener('shubox:error', (event) => (raised = event.detail.error));
+
+  Object.defineProperty(navigator, 'onLine', { value: false, configurable: true });
+  shubox.upload(new File(['x'], 'x.png', { type: 'image/png' }));
+
+  expect(raised).toBeInstanceOf(OfflineError);
+  expect(raised).toBeInstanceOf(ShuboxError);
+});
+`,
+  );
+
+  writeFileSync(
+    join(app, 'script-tag.test.js'),
+    `import { readFileSync } from 'node:fs';
+import { expect, test } from 'vitest';
+
+test('a script tag still gets the class, with the errors attached', () => {
+  const source = readFileSync('node_modules/shubox/dist/shubox.umd.js', 'utf8');
+  // Run it the way a <script> tag does: no exports, module or define in scope.
+  new Function(source)();
+
+  expect(typeof window.Shubox).toBe('function');
+  expect(new window.Shubox.OfflineError()).toBeInstanceOf(window.Shubox.ShuboxError);
+});
+`,
+  );
+
+  writeFileSync(
     join(app, 'types.ts'),
-    `import Shubox from 'shubox';
+    `import Shubox, {
+  NetworkError,
+  OfflineError,
+  ShuboxError,
+  SignatureError,
+  TimeoutError,
+  TransformError,
+  UploadError,
+  ValidationError,
+} from 'shubox';
+
+export const errors: (new (...args: never[]) => ShuboxError)[] = [
+  NetworkError,
+  OfflineError,
+  SignatureError,
+  TimeoutError,
+  TransformError,
+  UploadError,
+  ValidationError,
+];
 
 // Fails to compile if the types are missing and Shubox silently becomes \`any\`.
 type IsAny<T> = 0 extends 1 & T ? true : false;

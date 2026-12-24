@@ -3,53 +3,57 @@ import typescript from "@rollup/plugin-typescript";
 import path from "path";
 import { typescriptPaths } from "rollup-plugin-typescript-paths";
 
-export default defineConfig({
-  plugins: [],
-  define: { global: 'window' },
-  resolve: {
-    alias: [
-      {
-        find: "~",
-        replacement: path.resolve(__dirname, "./src"),
-      },
-    ],
-  },
-  server: {
-    port: 3000,
-  },
-  test: {
-    exclude: ['**/node_modules/**', '**/dist/**', '**/e2e/**'],
-  },
-  build: {
-    manifest: true,
-    minify: true,
-    reportCompressedSize: true,
-    lib: {
-      entry: path.resolve(__dirname, "src/shubox.ts")
-    },
-    rollupOptions: {
-      external: [],
-      plugins: [
-        typescriptPaths({
-          preserveExtensions: true,
-        }),
-        typescript({
-          sourceMap: false,
-          declaration: true,
-          outDir: "dist",
-        }),
+// Two builds, because the two formats export differently: `vite build` makes the
+// ES module (and the type declarations), `vite build --mode umd` the script-tag one.
+export default defineConfig(({ mode }) => {
+  const umd = mode === 'umd';
+
+  return {
+    plugins: [],
+    define: { global: 'window' },
+    resolve: {
+      alias: [
+        {
+          find: "~",
+          replacement: path.resolve(__dirname, "./src"),
+        },
       ],
-      output: [
-        {
-          format: "es",
-          entryFileNames: "[name].[format].js",
-        },
-        {
-          format: "umd",
-          name: "Shubox",
-          entryFileNames: "[name].[format].js",
-        },
-      ]
     },
-  },
+    server: {
+      port: 3000,
+    },
+    test: {
+      exclude: ['**/node_modules/**', '**/dist/**', '**/e2e/**'],
+    },
+    build: {
+      manifest: !umd,
+      // The UMD build runs second and must not delete the ES build.
+      emptyOutDir: !umd,
+      minify: true,
+      reportCompressedSize: true,
+      lib: {
+        entry: path.resolve(__dirname, umd ? "src/shubox.umd.ts" : "src/shubox.ts"),
+        formats: umd ? ["umd"] : ["es"],
+        name: "Shubox",
+      },
+      rollupOptions: {
+        external: [],
+        plugins: umd
+          ? []
+          : [
+              typescriptPaths({
+                preserveExtensions: true,
+              }),
+              typescript({
+                sourceMap: false,
+                declaration: true,
+                outDir: "dist",
+              }),
+            ],
+        output: umd
+          ? { format: "umd", name: "Shubox", entryFileNames: "shubox.umd.js" }
+          : { format: "es", entryFileNames: "shubox.es.js" },
+      },
+    },
+  };
 });

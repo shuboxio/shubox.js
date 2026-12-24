@@ -236,7 +236,10 @@ export class ShuboxCallbacks {
         // Determine if recoverable
         const isRecoverable = self.errorHandler.isRecoverableError(error);
         const maxRetries = self.shubox.options.retryAttempts || 3;
-        const shouldRetry = isRecoverable && file._shuboxRetryCount < maxRetries;
+        // Offline is reported straight away: the file never reached Dropzone's
+        // queue, or has no signature yet, so there is nothing to retry.
+        const shouldRetry =
+          !(error instanceof OfflineError) && isRecoverable && file._shuboxRetryCount < maxRetries;
 
         // Dispatch error-specific events
         if (error instanceof TimeoutError) {

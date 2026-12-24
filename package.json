@@ -25,12 +25,12 @@
     "test-watch": "vitest",
     "test": "vitest run",
     "dev": "vite --port 8888",
-    "build": "vitest run && tsc && vite build",
+    "build": "vitest run && tsc && vite build && vite build --mode umd",
     "preview": "vite preview",
     "lint": "eslint \"src/**/*.{ts,tsx,js,jsx}\" --ext .ts,.js",
     "lint:fix": "eslint \"src/**/*.{ts,tsx,js,jsx}\" --ext .ts,.js --fix",
     "format": "prettier --write \"**/*.{ts,tsx,js,jsx,json,md,css,html}\"",
-    "test:package": "tsc && vite build && node bin/check-package.js"
+    "test:package": "tsc && vite build && vite build --mode umd && node bin/check-package.js"
   },
   "dependencies": {
     "@types/dropzone": "^5.7.9",

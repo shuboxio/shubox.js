@@ -557,8 +557,8 @@ Shubox provides typed error classes for better error handling:
 - **`UploadError`** - S3 upload failures (includes `statusCode`)
 - **`TransformError`** - Image transform failures (includes `variant` name)
 - **`ValidationError`** - File validation failures
-- **`TimeoutError`** - Request timeout (extends NetworkError)
-- **`OfflineError`** - Offline detection (extends NetworkError)
+- **`TimeoutError`** - Request timeout (recoverable)
+- **`OfflineError`** - Upload attempted while offline (reported straight away)
 
 All error types extend the base `ShuboxError` class and include:
 
@@ -620,6 +620,7 @@ new Shubox('#upload', {
 - When offline, Dropzone is automatically disabled (prevents file selection)
 - Visual indicator: `shubox-offline` CSS class and `data-shubox-offline` attribute added to element
 - When connection restored, Dropzone automatically re-enabled
+- An upload attempted while offline calls `error` with an `OfflineError` straight away. It is not retried or queued, so add the file again once you're back online
 - To disable this feature, set `offlineCheck: false`
 
 **Styling offline state:**
@@ -662,7 +663,13 @@ new Shubox('#upload', {
 
 ### Comprehensive Error Handling Example
 
+The error classes are named exports. With a `<script>` tag, they are properties of `Shubox` instead, such as `Shubox.OfflineError`.
+
+The `error` callback receives a Shubox error object for the cases below. Failures of the upload itself arrive as a string, which the final branch handles.
+
 ```javascript
+import Shubox, { NetworkError, OfflineError, TimeoutError, TransformError } from 'shubox';
+
 new Shubox('#upload', {
   key: 'my-key',
   retryAttempts: 5, // Retry up to 5 times
@@ -683,7 +690,7 @@ new Shubox('#upload', {
   error: function (file, error) {
     // Differentiate error types
     if (error instanceof OfflineError) {
-      showBanner('You appear to be offline. Upload will retry when connection is restored.');
+      showBanner('You appear to be offline. Please try again when your connection is restored.');
     } else if (error instanceof TransformError) {
       showNotification(
         `Image processing failed for ${error.variant}, but original uploaded successfully`,
@@ -694,8 +701,6 @@ new Shubox('#upload', {
       showNotification('Upload timed out. Please try again.');
     } else if (error instanceof NetworkError && error.recoverable) {
       showNotification('Network error - upload failed after retries');
-    } else if (error instanceof UploadError && error.statusCode === 403) {
-      showNotification('Upload forbidden - check your Shubox key and bucket permissions');
     } else {
       showNotification(`Upload failed: ${error.message || error}`);
     }
@@ -1262,8 +1267,8 @@ npm run build
 
 This produces:
 
-- ES module: `dist/shubox.es.js` (118.95 kB)
-- UMD module: `dist/shubox.umd.js` (64.85 kB)
+- ES module: `dist/shubox.es.js` (119.40 kB)
+- UMD module: `dist/shubox.umd.js` (65.28 kB)
 - Type declarations in `dist/src/shubox/`
 
 ### Adding New Features

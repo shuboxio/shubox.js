@@ -2,6 +2,16 @@
 
 ## Master
 
+## 2.1.0
+
+### Added
+
+- **Error class exports** - `import Shubox, { OfflineError } from 'shubox'` now works, as documented. With a `<script>` tag, use `Shubox.OfflineError`.
+
+### Fixed
+
+- **Offline uploads silently dropped** - Uploading while offline now calls the `error` callback with an `OfflineError` straight away. Previously the callback was never called.
+
 ## 2.0.1
 
 ### Fixed
