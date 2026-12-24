@@ -80,7 +80,7 @@
         </div>
 
         <script src="../dist/shubox.umd.js"></script>
-        <script>
+        <script id="setup">
           new Shubox('#avatar', { key: shuboxSandboxKey, maxFiles: 1 });
 
           document.getElementById('avatar').addEventListener('shubox:success', function (event) {
@@ -88,6 +88,26 @@
             img.src = event.detail.file.s3url;
             event.target.replaceChildren(img);
           });
+        </script>
+
+        <div class="content">
+          <pre class="demo-code"><code id="source"></code></pre>
+        </div>
+
+        <script>
+          // Shows the script above, so the code on the page is the code that ran.
+          const lines = document
+            .getElementById('setup')
+            .textContent.replace(/^\n|\s+$/g, '')
+            .split('\n');
+          const indent = Math.min(...lines.filter(Boolean).map((line) => line.search(/\S/)));
+          document.getElementById('source').textContent = [
+            '<div id="avatar"></div>',
+            '<script src="shubox.umd.js"><\/script>',
+            '<script>',
+            ...lines.map((line) => (line.trim() ? '  ' + line.slice(indent) : '')),
+            '<\/script>',
+          ].join('\n');
         </script>
 
         <!-- tail -->

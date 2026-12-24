@@ -150,3 +150,19 @@ textarea.shubox--textarea--no-click-bar {
   opacity: 0.4;
   cursor: not-allowed;
 }
+
+.demo-code {
+  box-sizing: border-box;
+  clear: both;
+  max-width: 44rem;
+  margin: 2rem auto;
+  padding: 1rem 1.25rem;
+  overflow-x: auto;
+  text-align: left;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  background: #f6f8fa;
+  border: 1px solid #d1d5da;
+  border-radius: 6px;
+  color: #24292e;
+}
