@@ -3,8 +3,9 @@ import typescript from '@rollup/plugin-typescript';
 import path from 'path';
 import { typescriptPaths } from 'rollup-plugin-typescript-paths';
 
-// Two builds, because the two formats export differently: `vite build` makes the
-// ES module (and the type declarations), `vite build --mode umd` the script-tag one.
+// Two builds, because the formats export differently: `vite build` makes the ES
+// module (and the type declarations), `vite build --mode umd` the script-tag file
+// and the CommonJS one, which both give the class itself.
 export default defineConfig(({ mode }) => {
   const umd = mode === 'umd';
 
@@ -32,7 +33,7 @@ export default defineConfig(({ mode }) => {
       reportCompressedSize: true,
       lib: {
         entry: path.resolve(__dirname, umd ? 'src/shubox.umd.ts' : 'src/shubox.ts'),
-        formats: umd ? ['umd'] : ['es'],
+        formats: umd ? undefined : ['es'],
         name: 'Shubox',
       },
       rollupOptions: {
@@ -50,7 +51,11 @@ export default defineConfig(({ mode }) => {
               }),
             ],
         output: umd
-          ? { format: 'umd', name: 'Shubox', entryFileNames: 'shubox.umd.js' }
+          ? [
+              { format: 'umd', name: 'Shubox', entryFileNames: 'shubox.umd.js' },
+              // "type": "module" makes node read a .js file as ESM.
+              { format: 'cjs', entryFileNames: 'shubox.cjs' },
+            ]
           : { format: 'es', entryFileNames: 'shubox.es.js' },
       },
     },

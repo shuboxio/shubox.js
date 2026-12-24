@@ -105,6 +105,12 @@ Require the Shubox library in your JS, via ES module:
 import Shubox from 'shubox';
 ```
 
+Or from CommonJS:
+
+```javascript
+const Shubox = require('shubox');
+```
+
 TypeScript type declarations are included, including the types of the events.
 
 ### Or via the UMD module (IIFE)

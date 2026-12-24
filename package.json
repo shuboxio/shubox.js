@@ -5,14 +5,17 @@
   "author": "team@shubox.io",
   "license": "MIT",
   "keywords": [],
-  "main": "./dist/shubox.umd.js",
+  "main": "./dist/shubox.cjs",
   "module": "./dist/shubox.es.js",
   "types": "./dist/src/shubox.d.ts",
+  "unpkg": "./dist/shubox.umd.js",
+  "jsdelivr": "./dist/shubox.umd.js",
   "exports": {
     ".": {
       "types": "./dist/src/shubox.d.ts",
       "import": "./dist/shubox.es.js",
-      "default": "./dist/shubox.umd.js"
+      "require": "./dist/shubox.cjs",
+      "default": "./dist/shubox.cjs"
     }
   },
   "type": "module",

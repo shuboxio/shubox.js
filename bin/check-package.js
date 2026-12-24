@@ -1,5 +1,6 @@
 // Checks the built package the way an app sees it: packs it, unpacks it into a
-// throwaway project outside this repo, then imports and type-checks it there.
+// throwaway project outside this repo, then imports, requires and type-checks
+// it there.
 // Run with `npm run test:package`, which builds first.
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
@@ -54,6 +55,23 @@ test('default import is the Shubox class', () => {
 `,
   );
 
+  // Run by node itself, as a CommonJS app would be: no bundler or test runner
+  // to paper over how the package resolves.
+  writeFileSync(
+    join(app, 'require.cjs'),
+    `const assert = require('node:assert');
+
+const check = (Shubox, from) => {
+  assert.strictEqual(typeof Shubox, 'function', from + ' does not give the Shubox class');
+  assert(new Shubox.OfflineError() instanceof Shubox.ShuboxError, from + ' lacks the errors');
+};
+
+check(require('shubox'), "require('shubox')");
+// For tools that read \`main\` and not \`exports\`.
+check(require('./node_modules/shubox/' + require('./node_modules/shubox/package.json').main), 'main');
+`,
+  );
+
   writeFileSync(
     join(app, 'errors.test.js'),
     `import { expect, test } from 'vitest';
@@ -88,6 +106,13 @@ test('a script tag still gets the class, with the errors attached', () => {
 
   expect(typeof window.Shubox).toBe('function');
   expect(new window.Shubox.OfflineError()).toBeInstanceOf(window.Shubox.ShuboxError);
+});
+
+test('a bare unpkg or jsDelivr URL serves the script-tag file', () => {
+  const manifest = JSON.parse(readFileSync('node_modules/shubox/package.json', 'utf8'));
+
+  expect(manifest.unpkg).toBe('./dist/shubox.umd.js');
+  expect(manifest.jsdelivr).toBe('./dist/shubox.umd.js');
 });
 `,
   );
@@ -146,6 +171,7 @@ export const options: ShuboxUserOptions = { key: 'k', maxFiles: 1 };
 
   const checks = {
     'Vitest import': [join(repo, 'node_modules/.bin/vitest'), ['run', '--environment', 'jsdom']],
+    'CommonJS require': [process.execPath, ['require.cjs']],
     'Type check': [join(repo, 'node_modules/.bin/tsc'), ['-p', 'tsconfig.json']],
   };
 
