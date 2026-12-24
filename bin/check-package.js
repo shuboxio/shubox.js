@@ -23,7 +23,11 @@ let failed = false;
 
 try {
   mkdirSync(join(modules, 'shubox'), { recursive: true });
-  run('npm', ['pack', '--ignore-scripts', '--silent', '--pack-destination', app], repo);
+  run(
+    'npm',
+    ['pack', '--ignore-scripts', '--dry-run=false', '--silent', '--pack-destination', app],
+    repo,
+  );
   run('tar', [
     '-xzf',
     `shubox-${manifest.version}.tgz`,

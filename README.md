@@ -112,7 +112,7 @@ TypeScript type declarations are included, including the types of the events.
 Download and embed the shubox js file directly in your html
 
 ```sh
-$ curl -L https://unpkg.com/shubox -o public/shubox.umd.js
+$ curl -L https://unpkg.com/shubox@3 -o public/shubox.umd.js
 ```
 
 In your HTML:
