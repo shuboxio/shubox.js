@@ -4,7 +4,6 @@ import {
   NetworkError,
   SignatureError,
   UploadError,
-  TransformError,
   ValidationError,
   TimeoutError,
   OfflineError,
@@ -95,27 +94,6 @@ describe('UploadError', () => {
   });
 });
 
-describe('TransformError', () => {
-  it('should create a transform error with variant', () => {
-    const error = new TransformError('Transform failed', '200x200#');
-
-    expect(error).toBeInstanceOf(Error);
-    expect(error).toBeInstanceOf(ShuboxError);
-    expect(error).toBeInstanceOf(TransformError);
-    expect(error.message).toBe('Transform failed');
-    expect(error.code).toBe('TRANSFORM_ERROR');
-    expect(error.variant).toBe('200x200#');
-    expect(error.recoverable).toBe(false);
-    expect(error.name).toBe('TransformError');
-  });
-
-  it('should include original error', () => {
-    const originalError = new Error('HTTP 500');
-    const error = new TransformError('Transform failed', '200x200#', originalError);
-    expect(error.originalError).toBe(originalError);
-  });
-});
-
 describe('ValidationError', () => {
   it('should create a validation error', () => {
     const error = new ValidationError('File type not allowed');
@@ -173,7 +151,6 @@ describe('Error instanceof checks', () => {
     const networkError = new NetworkError('Network failed');
     const timeoutError = new TimeoutError();
     const offlineError = new OfflineError();
-    const transformError = new TransformError('Transform failed', '200x200#');
 
     // All errors are instances of base classes
     expect(networkError instanceof ShuboxError).toBe(true);
@@ -188,9 +165,5 @@ describe('Error instanceof checks', () => {
     expect(timeoutError instanceof NetworkError).toBe(false);
     expect(offlineError instanceof ShuboxError).toBe(true);
     expect(offlineError instanceof NetworkError).toBe(false);
-
-    // Transform is not a network error
-    expect(transformError instanceof NetworkError).toBe(false);
-    expect(transformError instanceof TransformError).toBe(true);
   });
 });

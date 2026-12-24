@@ -1,189 +1,65 @@
-import Dropzone from 'dropzone';
-
-import { OfflineError } from '../errors';
 import { version } from '../../../package.json';
 
-import { ShuboxCallbacks } from './ShuboxCallbacks';
-import { ShuboxOptions as ShuboxOptionsClass } from './ShuboxOptions';
-import type { ShuboxOptions, ShuboxCallbackMethods } from './types';
+import { resolveOptions, type ShuboxUserOptions } from './options';
+import { Uploader } from './Uploader';
 
-export interface IUserOptions extends Partial<ShuboxOptions> {
-  baseUrl?: string;
-  signatureUrl?: string;
-  uploadUrl?: string;
-  uuid?: string;
-  key?: string;
-  timeout?: number;
-  retryAttempts?: number;
-}
+/** Elements that have an uploader, across every Shubox. */
+const attached = new WeakSet<Element>();
 
+/** Makes every element matching `selector` an upload target. */
 export default class Shubox {
-  public static instances: Dropzone[] = [];
+  readonly key: string;
+  readonly baseUrl: string;
+  readonly signatureUrl: string;
+  readonly uploadUrl: string;
+  readonly version: string = version;
+  private readonly selector: string;
+  private readonly elements: HTMLElement[];
+  private readonly uploaders: Uploader[];
+  private readonly listeners = new AbortController();
 
-  public baseUrl: string = 'https://api.shubox.io';
-  public signatureUrl: string = `${this.baseUrl}/signatures`;
-  public uploadUrl: string = `${this.baseUrl}/uploads`;
-  public key: string = '';
-  public selector: string;
-  public element: HTMLElement | HTMLInputElement;
-  public options: ShuboxOptions = {} as ShuboxOptions;
-  public callbacks: ShuboxCallbackMethods = {} as ShuboxCallbackMethods;
-  public version: string = version;
-  private offlineCheckEnabled: boolean = true;
-  private dropzoneInstances: Dropzone[] = [];
+  constructor(selector: string = '.shubox', options: ShuboxUserOptions = {}) {
+    const resolved = resolveOptions(options);
 
-  constructor(selector: string = '.shubox', options: IUserOptions = {}) {
     this.selector = selector;
-    this.element = document.createElement('div') as HTMLDivElement;
+    this.key = resolved.api.key;
+    this.baseUrl = options.baseUrl || 'https://api.shubox.io';
+    this.signatureUrl = resolved.api.signatureUrl;
+    this.uploadUrl = resolved.api.uploadUrl;
 
-    // Configure offline check (default: true)
-    this.offlineCheckEnabled = options.offlineCheck !== false;
-
-    if (options.baseUrl) {
-      this.baseUrl = options.baseUrl;
-      this.signatureUrl = `${this.baseUrl}/signatures`;
-      this.uploadUrl = `${this.baseUrl}/uploads`;
-      delete options.baseUrl;
+    this.elements = Array.from(document.querySelectorAll<HTMLElement>(selector));
+    if (this.elements.some((element) => attached.has(element))) {
+      throw new Error('Shubox already attached.');
     }
 
-    if (options.signatureUrl) {
-      this.signatureUrl = options.signatureUrl;
-      delete options.signatureUrl;
-    }
+    this.uploaders = this.elements.map((element) => {
+      attached.add(element);
+      return new Uploader(element, resolved);
+    });
 
-    if (options.uploadUrl) {
-      this.uploadUrl = options.uploadUrl;
-      delete options.uploadUrl;
-    }
-
-    if (options.uuid) {
-      this.key = options.uuid;
-      delete options.uuid;
-    }
-
-    if (options.key) {
-      this.key = options.key;
-      delete options.key;
-    }
-
-    this.init(options);
-    this._setupOfflineDetection();
-  }
-
-  public init(options: Partial<ShuboxOptions>) {
-    Dropzone.autoDiscover = false;
-    const els = document.querySelectorAll(this.selector);
-
-    for (const element of Array.from(els)) {
-      this.element = element as HTMLElement;
-      this.callbacks = new ShuboxCallbacks(this as Shubox, Shubox.instances).toHash();
-      this.options = {
-        ...this.options,
-        ...new ShuboxOptionsClass(this as Shubox).toHash(),
-        ...options,
-      } as ShuboxOptions;
-
-      const dropzoneOptions: Dropzone.DropzoneOptions = {
-        // callbacks that we need to delegate to. In some cases there's work
-        // needing to be passed through to Shubox's handler, and sometimes
-        // the Dropbox handler, _in addition to_ the callback the user provides.
-        accept: this.callbacks.accept as any,
-        acceptedFiles: this.options.acceptedFiles,
-        addedfile: this.callbacks.addedfile as any,
-        error: this.callbacks.error as any,
-        previewsContainer: this.options.previewsContainer,
-        sending: this.callbacks.sending as any,
-        success: this.callbacks.success as any,
-        uploadprogress: this.callbacks.uploadProgress as any,
-        url: 'http://localhost',
-        // Set timeout for XHR requests (default: 60 seconds for uploads)
-        timeout: this.options.timeout || 60000,
+    if (resolved.offlineCheck) {
+      const { signal } = this.listeners;
+      const setOffline = (offline: boolean) => () => {
+        this.uploaders.forEach((uploader) => uploader.setOffline(offline));
       };
-
-      const dropzone = new Dropzone(this.element, {
-        ...(this.options as any),
-        ...dropzoneOptions,
-      });
-
-      // Track instances for this Shubox instance
-      this.dropzoneInstances.push(dropzone);
-
-      this.element.addEventListener('paste', ShuboxCallbacks.pasteCallback(dropzone));
-      Shubox.instances.push(dropzone);
-
-      // Apply offline state if currently offline
-      if (this.offlineCheckEnabled && this._isOffline()) {
-        this._disableDropzone(dropzone);
-      }
+      window.addEventListener('offline', setOffline(true), { signal });
+      window.addEventListener('online', setOffline(false), { signal });
     }
   }
 
-  public upload(file: Dropzone.DropzoneFile) {
-    // Check if user is offline before attempting upload
-    if (typeof navigator !== 'undefined' && !navigator.onLine) {
-      const offlineError = new OfflineError(
-        'Cannot upload while offline. Please check your internet connection.',
-      );
-      if (this.callbacks.error) {
-        this.callbacks.error(file as any, offlineError);
-      }
-      return;
-    }
+  /** Uploads a file through the first matched element. */
+  upload(file: File): void {
+    const [first] = this.uploaders;
+    if (!first) throw new Error(`Shubox: no element matches "${this.selector}".`);
 
-    this.element.dropzone.addFile(file);
+    first.add(file);
   }
 
-  /**
-   * Set up online/offline event listeners
-   * @private
-   */
-  private _setupOfflineDetection(): void {
-    if (!this.offlineCheckEnabled || typeof window === 'undefined') {
-      return;
-    }
-
-    // Handle going offline
-    window.addEventListener('offline', () => {
-      this.dropzoneInstances.forEach((dropzone) => {
-        this._disableDropzone(dropzone);
-      });
-    });
-
-    // Handle coming back online
-    window.addEventListener('online', () => {
-      this.dropzoneInstances.forEach((dropzone) => {
-        this._enableDropzone(dropzone);
-      });
-    });
-  }
-
-  /**
-   * Check if browser is currently offline
-   * @private
-   */
-  private _isOffline(): boolean {
-    return typeof navigator !== 'undefined' && !navigator.onLine;
-  }
-
-  /**
-   * Disable a Dropzone instance (prevent file selection)
-   * @private
-   */
-  private _disableDropzone(dropzone: Dropzone): void {
-    dropzone.disable();
-    const element = dropzone.element as HTMLElement;
-    element.classList.add('shubox-offline');
-    element.setAttribute('data-shubox-offline', 'true');
-  }
-
-  /**
-   * Enable a Dropzone instance (allow file selection)
-   * @private
-   */
-  private _enableDropzone(dropzone: Dropzone): void {
-    dropzone.enable();
-    const element = dropzone.element as HTMLElement;
-    element.classList.remove('shubox-offline');
-    element.removeAttribute('data-shubox-offline');
+  /** Aborts uploads and removes listeners, inputs and state. The elements can be used again. */
+  destroy(): void {
+    this.listeners.abort();
+    this.uploaders.forEach((uploader) => uploader.destroy());
+    this.elements.forEach((element) => attached.delete(element));
+    this.elements.length = 0;
   }
 }

@@ -59,19 +59,6 @@ export class UploadError extends ShuboxError {
 }
 
 /**
- * Errors during transform polling/processing
- */
-export class TransformError extends ShuboxError {
-  public readonly variant: string;
-
-  constructor(message: string, variant: string, originalError?: Error) {
-    super(message, 'TRANSFORM_ERROR', false, originalError);
-    this.name = 'TransformError';
-    this.variant = variant;
-  }
-}
-
-/**
  * File validation errors
  */
 export class ValidationError extends ShuboxError {

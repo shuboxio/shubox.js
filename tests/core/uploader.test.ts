@@ -327,6 +327,17 @@ describe('offline', () => {
     expect(network.calls).toEqual([]);
   });
 
+  it('refuses a file even before the offline event has arrived', () => {
+    start();
+    const { uploader, of } = mount();
+    online(false);
+
+    uploader.add(file());
+
+    expect(of('error')[0].detail.error).toBeInstanceOf(OfflineError);
+    expect(network.calls).toEqual([]);
+  });
+
   it('leaves alone a file that already reached S3', async () => {
     start();
     const { el, uploader, of } = mount();

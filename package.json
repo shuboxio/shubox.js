@@ -32,10 +32,6 @@
     "format": "prettier --write \"**/*.{ts,tsx,js,jsx,json,md,css,html}\"",
     "test:package": "tsc && vite build && vite build --mode umd && node bin/check-package.js"
   },
-  "dependencies": {
-    "@types/dropzone": "^5.7.9",
-    "dropzone": "5.7.2"
-  },
   "devDependencies": {
     "@eslint/js": "^9.39.0",
     "@playwright/test": "^1.56.1",

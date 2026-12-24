@@ -33,7 +33,7 @@ try {
   ]);
 
   // An app gets our `dependencies`, never our `devDependencies`.
-  Object.keys(manifest.dependencies).forEach(link);
+  Object.keys(manifest.dependencies ?? {}).forEach(link);
   // The app's own tooling.
   ['vitest', 'jsdom'].forEach(link);
 
@@ -96,9 +96,9 @@ test('a script tag still gets the class, with the errors attached', () => {
   ShuboxError,
   SignatureError,
   TimeoutError,
-  TransformError,
   UploadError,
   ValidationError,
+  type ShuboxUserOptions,
 } from 'shubox';
 
 export const errors: (new (...args: never[]) => ShuboxError)[] = [
@@ -106,7 +106,6 @@ export const errors: (new (...args: never[]) => ShuboxError)[] = [
   OfflineError,
   SignatureError,
   TimeoutError,
-  TransformError,
   UploadError,
   ValidationError,
 ];
@@ -114,6 +113,14 @@ export const errors: (new (...args: never[]) => ShuboxError)[] = [
 // Fails to compile if the types are missing and Shubox silently becomes \`any\`.
 type IsAny<T> = 0 extends 1 & T ? true : false;
 export const typed: IsAny<typeof Shubox> = false;
+
+// Shubox events and their detail are typed wherever the package is imported.
+export const listen = (el: HTMLElement) =>
+  el.addEventListener('shubox:success', (event) => {
+    const url: string | undefined = event.detail.file.s3url;
+    return url;
+  });
+export const options: ShuboxUserOptions = { key: 'k', maxFiles: 1 };
 `,
   );
 

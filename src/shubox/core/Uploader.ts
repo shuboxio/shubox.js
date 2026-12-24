@@ -80,7 +80,7 @@ export class Uploader {
     private readonly el: HTMLElement,
     private readonly options: ResolvedOptions,
   ) {
-    this.offline = options.offlineCheck && !navigator.onLine;
+    this.offline = browserIsOffline(options);
     this.form = createFormWriter(el, options);
 
     const { signal } = this.listeners;
@@ -159,7 +159,9 @@ export class Uploader {
 
     const upload = prepare(file);
     const reason = rejectReason(file, this.options, batch.files.length);
-    const refusal = this.offline ? offlineError() : reason ? new ValidationError(reason) : null;
+    // The `offline` event may not have arrived yet, so ask the browser too.
+    const offline = this.offline || browserIsOffline(this.options);
+    const refusal = offline ? offlineError() : reason ? new ValidationError(reason) : null;
 
     if (refusal) {
       upload.status = 'error';
@@ -384,6 +386,10 @@ export class Uploader {
 
     return files.reduce((sum, file) => sum + file.size * file.progress, 0) / size;
   }
+}
+
+function browserIsOffline(options: ResolvedOptions): boolean {
+  return options.offlineCheck && !navigator.onLine;
 }
 
 /** The File to upload, reset. It is copied if it is being uploaded already. */

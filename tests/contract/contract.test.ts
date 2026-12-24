@@ -103,9 +103,7 @@ describe('the page', () => {
     expect(textarea().value).toBe(`old ${S3_URL}`);
   });
 
-  // Known bug in 2.1.0: the empty uploading template moves the cursor to the
-  // start, so the URL lands there. `it.fails` goes once the bug is fixed.
-  it.fails('inserts the URL at the cursor', async () => {
+  it('inserts the URL at the cursor', async () => {
     const shubox = setup('<textarea id="u">abcd</textarea>', { textBehavior: 'insertAtCursor' });
     textarea().setSelectionRange(2, 2);
     await upload(shubox);
