@@ -10,7 +10,6 @@ export default defineConfig(({ mode }) => {
 
   return {
     plugins: [],
-    define: { global: 'window' },
     resolve: {
       alias: [
         {

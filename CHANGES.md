@@ -2,6 +2,10 @@
 
 ## Master
 
+### Removed
+
+- **Legacy browser code** - Dropped the Internet Explorer and pre-Chromium Edge paths from `insertAtCursor`. Only current Safari, Chrome and Firefox are targeted.
+
 ## 2.1.0
 
 ### Added
